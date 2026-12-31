@@ -18,6 +18,7 @@ import 'appearance_screen.dart';
 import 'collections_screen.dart';
 import 'controller_mapper_screen.dart';
 import 'core_bios_manager_screen.dart';
+import 'data_packs_screen.dart';
 import 'emulator_folders_screen.dart';
 import 'saf_manager_screen.dart';
 import 'folder_mapping_screen.dart';
@@ -203,6 +204,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       'Emulator Folders',
                       'Where Aion looks for installed emulators',
                       () => go(const EmulatorFoldersScreen()),
+                    ),
+                  if (!desktop)
+                    row(
+                      'Data Packs',
+                      'Your own systems and emulator profiles',
+                      () => go(const DataPacksScreen()),
                     ),
                   const SectionLabel('Tools'),
                   row(

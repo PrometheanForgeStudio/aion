@@ -1,6 +1,6 @@
 # Configuration
 
-Aion ships with two JSON files in `assets/config/`. Editing them adds systems or emulators without any Dart code. They are bundled into the app, so rebuild after changing them.
+Aion ships with two JSON files in `assets/config/`. Editing them adds systems or emulators without any Dart code. They are bundled into the app, so rebuild after changing them. To add your own on a device without rebuilding, use a [data pack](#data-packs).
 
 ## Systems
 
@@ -107,6 +107,52 @@ Bundled desktop profiles: Dolphin (GameCube, Wii), PCSX2 (PS2) and every RetroAr
 
 NetherSX2/AetherSX2, Dolphin (GameCube and Wii), PPSSPP, DuckStation, melonDS, Azahar (3DS), Eden (Switch), Vita3K, Yaba Sanshiro 2, Flycast and RetroArch with many cores: mGBA, gpSP, Nestopia, FCEUmm, Snes9x, bsnes, Mupen64Plus-Next, Gambatte, Genesis Plus GX, PicoDrive, PCSX ReARMed, Beetle PCE, Beetle VB, FBNeo, NeoCD, Stella, Handy, Opera, blueMSX, VICE, PUAE, DOSBox Pure, ScummVM and more. Intent details for some profiles are best-effort and may need adjusting for your emulator version.
 
+## Data packs
+
+On Android you can add systems and emulator profiles without rebuilding Aion. Put `.json` files in an `aion_packs` folder inside your ROM root, then open **Settings → Data Packs** and turn each one on.
+
+This example adds a system and the emulator that runs it. The package name is a placeholder; use the one of a real app.
+
+```json
+{
+  "name": "My homebrew console",
+  "systems": [
+    {
+      "id": "homebrew",
+      "name": "Homebrew Console",
+      "shortName": "HB",
+      "folderNames": ["homebrew"],
+      "accentColor": "#22C55E",
+      "supportedExtensions": [".hb"],
+      "defaultEmulatorId": "homebrew_emu"
+    }
+  ],
+  "emulators": [
+    {
+      "id": "homebrew_emu",
+      "displayName": "Homebrew Emulator",
+      "systemIds": ["homebrew"],
+      "packageName": "com.example.emulator",
+      "intentAction": "android.intent.action.VIEW",
+      "useDataUri": true
+    }
+  ]
+}
+```
+
+Both lists are optional, and the fields are the ones described under [Systems](#systems) and [Emulator profiles](#emulator-profiles). Packs have these rules:
+
+- A pack can **add** systems, but not change or remove bundled ones. Its `id` and folder names must be unused.
+- An emulator with the `id` of an existing profile **replaces** it; any other `id` adds one.
+- `intentAction` must be `android.intent.action.MAIN` or `android.intent.action.VIEW`, and `downloadUrl` must start with `https://`.
+- Ids use lower-case letters, digits and `_`. Files are limited to 256 KB.
+- A file with a mistake is listed as **INVALID** with the reason, and none of it is used.
+- Packs apply in file name order. If two replace the same emulator, the later one wins.
+
+A pack decides which apps receive your game files, so turn on only packs you trust. A pack is off until you turn it on, and turns off again when its file changes. Press **X** on the Data Packs screen to re-read the folder.
+
+After turning on a pack that adds a system, rescan your library. If you turn it off, its games stay in **All Games** (they keep their favorites and play counts) but cannot be launched until it is back on.
+
 ## Settings
 
 User settings are stored in the local database as key/value pairs and edited through the app.
@@ -125,6 +171,7 @@ User settings are stored in the local database as key/value pairs and edited thr
 | `webdav_url`, `webdav_user`, `webdav_pass` | Save sync server |
 | `sfx_enabled`, `bgm_enabled`, `bgm_path` | Sound |
 | `saf_tree_uri` | Folder granted through SAF |
+| `data_pack_<file name>` | Hash of a data pack that is turned on |
 
 API keys and passwords are stored as plain text in the app's private database. Do not reuse important passwords here; use an app-specific password for WebDAV.
 
@@ -137,6 +184,7 @@ ROMs/
 ├── <system>/media/covers/<rom name>.jpg    scraped covers
 ├── <system>/media/videos/<rom name>.mp4    video snaps (yours)
 ├── <system>/<Game>.m3u                     generated multi-disc playlists
+├── aion_packs/*.json                       your data packs
 └── .aion/metadata.json                     year, developer, synopsis, keyed by relative path
 ```
 

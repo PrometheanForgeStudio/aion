@@ -12,7 +12,12 @@ import '../widgets/gamepad_focus_card.dart';
 import 'library_home_screen.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({super.key, this.pickFolder});
+
+  /// Returns the chosen ROMs folder; defaults to the folder picker and is
+  /// replaceable in tests.
+  final Future<String?> Function()? pickFolder;
+
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
 }
@@ -36,14 +41,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _chooseRomFolder() async {
-    final pick = await pickDirectoryPath(
-      context,
-      dialogTitle: 'Select Root ROMs Directory',
-    );
-    final dir = pick.path;
+    final dir = widget.pickFolder != null
+        ? await widget.pickFolder!()
+        : (await pickDirectoryPath(
+            context,
+            dialogTitle: 'Select Root ROMs Directory',
+          )).path;
     if (dir == null) return;
     final db = ref.read(databaseProvider);
     await db.setSetting('root_rom_path', dir);
+    // Already read as unset by the emulator list (data packs live in it).
+    ref.invalidate(rootRomPathProvider);
     setState(() {
       _selectedFolder = dir;
       _step = 2;
