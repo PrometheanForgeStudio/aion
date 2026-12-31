@@ -1,3 +1,5 @@
+import 'dart:io' show File;
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
@@ -175,12 +177,28 @@ class AppDatabase extends _$AppDatabase {
 
   /// Removes ROM rows whose file is gone. Store games are left alone: they
   /// are reconciled by [markSourceGamesMissing].
-  Future<void> deleteMissingGames(Set<String> validFilePaths) async {
-    final roms = delete(games)..where((t) => t.sourceId.equals(romsSourceId));
-    if (validFilePaths.isNotEmpty) {
-      roms.where((t) => t.filePath.isNotIn(validFilePaths));
-    }
-    await roms.go();
+  ///
+  /// With [scannedSystemIds], a game of any other system is kept while its file
+  /// exists: its data pack is off, and its favorites and play count must
+  /// survive until it is back.
+  Future<void> deleteMissingGames(
+    Set<String> validFilePaths, {
+    Set<String>? scannedSystemIds,
+  }) async {
+    final query = select(games)..where((t) => t.sourceId.equals(romsSourceId));
+    final stale = [
+      for (final g in await query.get())
+        if (!validFilePaths.contains(g.filePath) &&
+            (scannedSystemIds == null ||
+                scannedSystemIds.contains(g.systemId) ||
+                !File(g.filePath).existsSync()))
+          g.id,
+    ];
+    await batch((b) {
+      for (final id in stale) {
+        b.deleteWhere(games, (t) => t.id.equals(id));
+      }
+    });
   }
 
   /// Inserts new store games and refreshes known ones (matched by source and

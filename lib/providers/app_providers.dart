@@ -18,6 +18,7 @@ import '../services/emulator_launcher_service.dart';
 import '../services/metadata_scraper_service.dart';
 import '../services/rom_scanner_service.dart';
 import '../services/save_sync_service.dart';
+import '../services/data_pack_service.dart';
 import '../services/saf_storage_service.dart';
 
 class ControllerConfig {
@@ -114,9 +115,38 @@ final scraperServiceProvider = Provider((ref) => MetadataScraperService());
 final saveSyncServiceProvider = Provider((ref) => SaveSyncService());
 final safStorageServiceProvider = Provider((ref) => SafStorageService());
 
-/// Bundled systems.json with per-system folder-name overrides (`folders_<id>` settings).
+final dataPackServiceProvider = Provider((ref) => DataPackService());
+
+/// The user's data packs (Android only), from the ROM folder.
+final dataPacksProvider = FutureProvider<List<DataPack>>((ref) async {
+  if (ref.watch(launcherServiceProvider).platformKey != 'android') {
+    return const [];
+  }
+  final root = await ref.watch(rootRomPathProvider.future);
+  if (root == null) return const [];
+  return ref
+      .read(dataPackServiceProvider)
+      .loadPacks(
+        romRoot: root,
+        database: ref.watch(databaseProvider),
+        builtInSystems: await ConfigLoaderService.loadSystems(),
+        builtInEmulators: await ConfigLoaderService.loadEmulators(),
+      );
+});
+
+/// Bundled config with the enabled data packs applied.
+final mergedConfigProvider = FutureProvider<MergedConfig>((ref) async {
+  final packs = await ref.watch(dataPacksProvider.future);
+  return DataPackService.merge(
+    systems: await ConfigLoaderService.loadSystems(),
+    emulators: await ConfigLoaderService.loadEmulators(),
+    packs: packs,
+  );
+});
+
+/// Bundled and data pack systems, with per-system folder-name overrides (`folders_<id>` settings).
 final systemsConfigProvider = FutureProvider<List<SystemConfig>>((ref) async {
-  final base = await ConfigLoaderService.loadSystems();
+  final base = (await ref.watch(mergedConfigProvider.future)).systems;
   final db = ref.watch(databaseProvider);
   final out = <SystemConfig>[];
   for (final s in base) {
@@ -151,7 +181,7 @@ final systemsConfigProvider = FutureProvider<List<SystemConfig>>((ref) async {
 final emulatorsConfigProvider = FutureProvider<List<EmulatorProfile>>((
   ref,
 ) async {
-  final all = await ConfigLoaderService.loadEmulators();
+  final all = (await ref.watch(mergedConfigProvider.future)).emulators;
   return emulatorsForPlatform(
     all,
     ref.read(launcherServiceProvider).platformKey,

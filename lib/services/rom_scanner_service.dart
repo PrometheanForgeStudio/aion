@@ -168,7 +168,10 @@ class RomScannerService {
     }
 
     await database.upsertScannedGames(entriesToUpsert);
-    await database.deleteMissingGames(validPaths);
+    await database.deleteMissingGames(
+      validPaths,
+      scannedSystemIds: {for (final s in systems) s.id},
+    );
     try {
       await LibraryMediaService().restoreMetadata(
         root: rootRomDirectory,

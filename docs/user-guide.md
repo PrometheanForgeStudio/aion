@@ -43,6 +43,7 @@ Press **START** in the library.
 - **Rescan All Configured Systems.** Scans recursively, drops tags such as `(USA)` or `[!]` from titles, groups multi-disc games and removes entries whose files no longer exist.
 - **System Folder Mapping & Launcher Mode.** Lists each system with its default emulator and supported extensions, and whether its folder was found. Press **A** to edit the folder names for a system (comma separated).
 - **Configured Emulators.** Each emulator shows **INSTALLED** or **MISSING**. On Windows, Linux and macOS, press **A** on an emulator to see which program Aion will launch. **Choose program…** lets you pick the emulator's executable (on macOS, its `.app`), **Use automatic detection** goes back to searching, and **Download page** opens the emulator's site. The picker is the system file dialog, so it needs a mouse or keyboard.
+- **Data Packs** (Android). Turn on your own system and emulator definitions from the `aion_packs` folder in your ROM root. **A** turns a pack on or off, showing what it adds or replaces first; **X** re-reads the folder. See [data packs](configuration.md#data-packs).
 - **Tools.** Links to the scraper, controller mapper, core and BIOS manager, achievements, collections, appearance and cloud save sync.
 
 ### Multi-disc games

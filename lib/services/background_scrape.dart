@@ -8,6 +8,7 @@ import 'package:workmanager/workmanager.dart';
 
 import '../database/app_database.dart';
 import '../services/config_loader_service.dart';
+import '../services/data_pack_service.dart';
 import '../services/metadata_scraper_service.dart';
 import '../services/scrape_worker.dart';
 
@@ -37,7 +38,21 @@ void callbackDispatcher() {
 
     final db = AppDatabase.forExecutor(NativeDatabase(File(path)));
     try {
-      final systems = await ConfigLoaderService.loadSystems();
+      var systems = await ConfigLoaderService.loadSystems();
+      final root = await db.getSetting('root_rom_path');
+      if (root != null) {
+        final emulators = await ConfigLoaderService.loadEmulators();
+        systems = DataPackService.merge(
+          systems: systems,
+          emulators: emulators,
+          packs: await DataPackService().loadPacks(
+            romRoot: root,
+            database: db,
+            builtInSystems: systems,
+            builtInEmulators: emulators,
+          ),
+        ).systems;
+      }
       final worker = ScrapeWorker(
         database: db,
         scraper: MetadataScraperService(),
