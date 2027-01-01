@@ -37,6 +37,37 @@ class ScreenScraperCreds {
 }
 
 class MetadataScraperService {
+  MetadataScraperService({http.Client? client})
+    : _client = client ?? http.Client();
+
+  final http.Client _client;
+
+  /// TheGamesDB developer names by id, fetched once and reused for every game.
+  Map<int, String>? _developers;
+
+  Future<Map<int, String>> _developerNames(String apiKey) async {
+    final cached = _developers;
+    if (cached != null) return cached;
+    final uri = Uri.https('api.thegamesdb.net', '/v1/Developers', {
+      'apikey': apiKey,
+    });
+    try {
+      final res = await _client.get(uri).timeout(const Duration(seconds: 12));
+      if (res.statusCode != 200) return const {};
+      // `data.developers` is an object keyed by id: {"id": 1, "name": "..."}.
+      final list =
+          (jsonDecode(res.body) as Map<String, dynamic>)['data']?['developers']
+              as Map<String, dynamic>;
+      return _developers = {
+        for (final d in list.values.cast<Map<String, dynamic>>())
+          d['id'] as int: d['name'] as String,
+      };
+    } catch (_) {
+      // Not cached, so the next game tries again.
+      return const {};
+    }
+  }
+
   /// ScreenScraper `jeuInfos.php` lookup by ROM name. Requires developer credentials
   /// (devid/devpassword issued by screenscraper.fr). Unverified against the live API.
   Future<List<ScrapeCandidate>> searchScreenScraper({
@@ -57,7 +88,7 @@ class MetadataScraperService {
       'romnom': gameTitle,
     });
     try {
-      final res = await http.get(uri).timeout(const Duration(seconds: 15));
+      final res = await _client.get(uri).timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) return const [];
       final jeu =
           (jsonDecode(res.body) as Map<String, dynamic>)['response']?['jeu']
@@ -135,7 +166,9 @@ class MetadataScraperService {
       'include': 'boxart',
     });
     try {
-      final response = await http.get(uri).timeout(const Duration(seconds: 12));
+      final response = await _client
+          .get(uri)
+          .timeout(const Duration(seconds: 12));
       if (response.statusCode != 200) return const [];
 
       final decoded = jsonDecode(response.body) as Map<String, dynamic>;
@@ -145,6 +178,12 @@ class MetadataScraperService {
           decoded['include']?['boxart']?['base_url']?['medium'] as String?;
       final boxartMap =
           decoded['include']?['boxart']?['data'] as Map<String, dynamic>?;
+
+      int? developerId(Object? game) =>
+          ((game as Map)['developers'] as List?)?.firstOrNull as int?;
+      final developers = gamesList.any((g) => developerId(g) != null)
+          ? await _developerNames(apiKey)
+          : const <int, String>{};
 
       return gamesList.map((raw) {
         final map = raw as Map<String, dynamic>;
@@ -164,8 +203,7 @@ class MetadataScraperService {
           releaseYear: releaseDate.length >= 4
               ? releaseDate.substring(0, 4)
               : 'Unknown',
-          developer:
-              'Publisher ID ${(map['developers'] as List?)?.firstOrNull ?? 'N/A'}',
+          developer: developers[developerId(map)] ?? 'Unknown Studio',
           synopsis: (map['overview'] as String?) ?? 'No synopsis provided.',
           boxArtUrl: artUrl,
         );
@@ -181,7 +219,7 @@ class MetadataScraperService {
   Future<http.Response?> _downloadCover(String url) async {
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
-        return await http
+        return await _client
             .get(Uri.parse(url))
             .timeout(const Duration(seconds: 20));
       } on http.ClientException {

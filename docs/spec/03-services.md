@@ -27,7 +27,8 @@ Static `loadSystems()` / `loadEmulators()` parse the JSON assets via `rootBundle
 - `searchCandidates(gameTitle, systemId, apiKey?) → List<ScrapeCandidate{title,releaseYear,developer,synopsis,boxArtUrl?}>`.
   No key → single placeholder candidate (offline preview). With key → TheGamesDB `v1.1/Games/ByGameName`
   (`fields=overview,developers,release_date`, `include=boxart`), 12 s timeout, front boxart via `base_url.medium`.
-  Developer is currently a publisher *ID* (TGDB returns IDs; a lookup to `/v1/Developers` is a TODO).
+  A game carries developer *IDs*; names come from `v1/Developers`, fetched once per scraper and reused.
+  An unknown or failed lookup gives `Unknown Studio`.
 - `applyCandidateToGame`: download art → `<appSupport>/covers/<systemId>/<gameId>.jpg`, then `updateScrapedMetadata`.
 - ScreenScraper is shown as a provider toggle in the mockups but only TheGamesDB is implemented in the source.
 
