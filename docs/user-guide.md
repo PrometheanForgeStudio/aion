@@ -40,7 +40,7 @@ For emulators that cannot read archives, Aion extracts `.zip` files to a cache f
 Press **START** in the library.
 
 - **Select Root ROMs Directory.** Choose the folder that holds your system folders.
-- **Rescan All Configured Systems.** Scans recursively, drops tags such as `(USA)` or `[!]` from titles, groups multi-disc games and removes entries whose files no longer exist.
+- **Rescan All Configured Systems.** Scans recursively, drops tags such as `(USA)` or `[!]` from titles, groups multi-disc games and removes entries whose files no longer exist. Entries under a folder that cannot be read are kept, and the error is shown.
 - **System Folder Mapping & Launcher Mode.** Lists each system with its default emulator and supported extensions, and whether its folder was found. Press **A** to edit the folder names for a system (comma separated).
 - **Configured Emulators.** Each emulator shows **INSTALLED** or **MISSING**. On Windows, Linux and macOS, press **A** on an emulator to see which program Aion will launch. **Choose program…** lets you pick the emulator's executable (on macOS, its `.app`), **Use automatic detection** goes back to searching, and **Download page** opens the emulator's site. The picker is the system file dialog, so it needs a mouse or keyboard.
 - **Data Packs** (Android). Turn on your own system and emulator definitions from the `aion_packs` folder in your ROM root. **A** turns a pack on or off, showing what it adds or replaces first; **X** re-reads the folder. See [data packs](configuration.md#data-packs).
