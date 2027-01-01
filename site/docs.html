@@ -24,7 +24,7 @@
 <nav class="docnav" aria-label="Documentation">
 <a class="top" href="#overview">Overview</a>
 <a class="top" href="#getting-started">Getting started</a><a class="s" href="#getting-started-requirements">Requirements</a><a class="s" href="#getting-started-build-and-install">Build and install</a><a class="s" href="#getting-started-organize-your-roms">Organize your ROMs</a><a class="s" href="#getting-started-first-launch">First launch</a><a class="s" href="#getting-started-install-emulators">Install emulators</a><a class="s" href="#getting-started-get-covers">Get covers</a><a class="s" href="#getting-started-play">Play</a><a class="s" href="#getting-started-make-aion-your-home-screen-optional">Make Aion your home screen (optional)</a>
-<a class="top" href="#user-guide">User guide</a><a class="s" href="#user-guide-library">Library</a><a class="s" href="#user-guide-game-detail">Game detail</a><a class="s" href="#user-guide-settings--library-manager">Settings &amp; Library Manager</a><a class="s" href="#user-guide-artwork--metadata-scraper">Artwork &amp; Metadata Scraper</a><a class="s" href="#user-guide-core--bios-manager">Core &amp; BIOS Manager</a><a class="s" href="#user-guide-collections">Collections</a><a class="s" href="#user-guide-theme--appearance">Theme &amp; Appearance</a><a class="s" href="#user-guide-retroachievements--stats">RetroAchievements &amp; Stats</a><a class="s" href="#user-guide-cloud-save--state-sync">Cloud Save &amp; State Sync</a><a class="s" href="#user-guide-controller--hotkey-mapper">Controller &amp; Hotkey Mapper</a><a class="s" href="#user-guide-scoped-storage-saf-manager">Scoped Storage (SAF) Manager</a><a class="s" href="#user-guide-android-apps">Android Apps</a><a class="s" href="#user-guide-system-menu">System menu</a>
+<a class="top" href="#user-guide">User guide</a><a class="s" href="#user-guide-library">Library</a><a class="s" href="#user-guide-game-detail">Game detail</a><a class="s" href="#user-guide-settings--library-manager">Settings &amp; Library Manager</a><a class="s" href="#user-guide-artwork--metadata-scraper">Artwork &amp; Metadata Scraper</a><a class="s" href="#user-guide-core--bios-manager">Core &amp; BIOS Manager</a><a class="s" href="#user-guide-collections">Collections</a><a class="s" href="#user-guide-theme--appearance">Theme &amp; Appearance</a><a class="s" href="#user-guide-retroachievements--stats">RetroAchievements &amp; Stats</a><a class="s" href="#user-guide-cloud-save--state-sync">Cloud Save &amp; State Sync</a><a class="s" href="#user-guide-controller--hotkey-mapper">Controller &amp; Hotkey Mapper</a><a class="s" href="#user-guide-scoped-storage-saf-manager">Scoped Storage (SAF) Manager</a><a class="s" href="#user-guide-gamenative-games">GameNative games</a><a class="s" href="#user-guide-android-apps">Android Apps</a><a class="s" href="#user-guide-system-menu">System menu</a>
 <a class="top" href="#controls">Controls</a><a class="s" href="#controls-button-map">Button map</a><a class="s" href="#controls-face-button-layout">Face button layout</a><a class="s" href="#controls-input-tester">Input tester</a><a class="s" href="#controls-touch-and-keyboard">Touch and keyboard</a>
 <a class="top" href="#configuration">Configuration</a><a class="s" href="#configuration-systems">Systems</a><a class="s" href="#configuration-emulator-profiles">Emulator profiles</a><a class="s" href="#configuration-data-packs">Data packs</a><a class="s" href="#configuration-settings">Settings</a><a class="s" href="#configuration-where-aion-stores-things">Where Aion stores things</a><a class="s" href="#configuration-android-permissions">Android permissions</a>
 <a class="top" href="#development">Development</a><a class="s" href="#development-stack">Stack</a><a class="s" href="#development-project-layout">Project layout</a><a class="s" href="#development-how-it-fits-together">How it fits together</a><a class="s" href="#development-build-and-run">Build and run</a><a class="s" href="#development-releasing">Releasing</a><a class="s" href="#development-testing">Testing</a><a class="s" href="#development-contributing">Contributing</a><a class="s" href="#development-known-limitations">Known limitations</a><a class="s" href="#development-the-original-specification">The original specification</a>
@@ -247,6 +247,21 @@ flutter build apk      # or produce an APK to sideload
 <p>Shows a live input tester, the current hotkeys and the face button layout (Xbox or Nintendo). See <a href="#controls">Controls</a>.</p>
 <h3 id="user-guide-scoped-storage-saf-manager">Scoped Storage (SAF) Manager</h3>
 <p>For storage that "All files access" cannot reach, such as some SD cards, grant a folder through Android's Storage Access Framework. Aion keeps the permission and lists the ROMs it finds with their <code>content://</code> URIs. Scanning SAF folders into the main library is not complete yet.</p>
+<h3 id="user-guide-gamenative-games">GameNative games</h3>
+<p>PC games installed in <a href="https://github.com/utkarshdalal/GameNative">GameNative</a> show up in their own <strong>GameNative</strong> tab and start from Aion.</p>
+<ol>
+<li>In your ROM folder, create a folder named <code>gamenative</code>.</li>
+<li>In GameNative's settings, open the frontend export dialog (the one for launchers such as ES-DE) and pick that folder for each store you use: Steam, Epic, GOG, Amazon, EA, Ubisoft. Leave <strong>Custom games</strong> empty (Aion finds those itself).</li>
+<li>In Aion, open <strong>Settings &amp; Library Manager</strong> and choose <strong>Rescan All Configured Systems</strong>.</li>
+</ol>
+<p>Rescan again after installing or uninstalling a game.</p>
+<p><strong>Custom games.</strong> On internal storage, keep them in a folder of your own, such as <code>Games</code>, not in <code>GameNative/CustomGames</code>: when you open a game from there, GameNative moves it into private storage that no other app can read, and it disappears from Aion.</p>
+<ol>
+<li>In GameNative, add the game's folder as a custom game.</li>
+<li>In Aion, choose <strong>GameNative Custom Games Folder</strong> in <strong>Settings &amp; Library Manager</strong> and pick the folder that holds your games.</li>
+</ol>
+<p>Custom games in <code>GameNative/CustomGames</code> on an SD card stay there and appear without step 2.</p>
+<p><strong>Cover art:</strong> Steam games get it automatically, and a custom game uses <code>coverv</code> or <code>cover</code> (png, jpg, jpeg or webp) from its folder. For the rest, run <strong>Artwork &amp; Metadata Scraper</strong> with a TheGamesDB API key.</p>
 <h3 id="user-guide-android-apps">Android Apps</h3>
 <p>The <strong>Android Apps</strong> tab lists installed launchable apps. <strong>A</strong> launches one and <strong>Y</strong> opens its App Info.</p>
 <h3 id="user-guide-system-menu">System menu</h3>
@@ -284,7 +299,7 @@ flutter build apk      # or produce an APK to sideload
 </tr>
 <tr>
 <td>X</td>
-<td>Search</td>
+<td>Search; press again to close (B also closes it, D-pad down moves to the results)</td>
 </tr>
 <tr>
 <td>SELECT</td>

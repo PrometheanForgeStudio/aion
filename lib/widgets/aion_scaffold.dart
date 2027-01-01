@@ -5,6 +5,7 @@ import '../theme/aion_theme.dart';
 import 'package:flutter/services.dart';
 
 import 'controller_legend_bar.dart';
+import 'focus_keeper.dart';
 import 'gamepad_focus_card.dart';
 
 /// Standard sub-screen frame: header (back + AION | title), body, legend bar.
@@ -43,71 +44,75 @@ class AionScaffold extends StatelessWidget {
       child: Scaffold(
         backgroundColor: background,
         body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 14, 24, 10),
-                child: Row(
-                  children: [
-                    if (showBack) ...[
-                      GamepadFocusCard(
-                        accentColor: accent,
-                        borderRadius: BorderRadius.circular(10),
-                        onActivate: () => Navigator.of(context).maybePop(),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
+          child: FocusKeeper(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 10),
+                  child: Row(
+                    children: [
+                      if (showBack) ...[
+                        FocusKeeperFallback(
+                          child: GamepadFocusCard(
+                            accentColor: accent,
+                            borderRadius: BorderRadius.circular(10),
+                            onActivate: () => Navigator.of(context).maybePop(),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              color: context.aion.card,
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.arrow_back, size: 18),
+                                  SizedBox(width: 6),
+                                  Text('Back'),
+                                ],
+                              ),
+                            ),
                           ),
-                          color: context.aion.card,
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.arrow_back, size: 18),
-                              SizedBox(width: 6),
-                              Text('Back'),
-                            ],
+                        ),
+                        const SizedBox(width: 16),
+                      ],
+                      Image.asset(
+                        'assets/images/aion-wordmark.png',
+                        height: 18,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 14),
+                      Container(width: 1, height: 26, color: Colors.white24),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          title,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'LibreBaskerville',
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 16),
-                    ],
-                    Image.asset(
-                      'assets/images/aion-wordmark.png',
-                      height: 18,
-                      color: Colors.white,
-                    ),
-                    const SizedBox(width: 14),
-                    Container(width: 1, height: 26, color: Colors.white24),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        title,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'LibreBaskerville',
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
+                      if (trailing != null) ...[
+                        const SizedBox(width: 12),
+                        // Cap so long trailing content wraps instead of
+                        // overflowing the header Row on small screens.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+                          ),
+                          child: trailing,
                         ),
-                      ),
-                    ),
-                    if (trailing != null) ...[
-                      const SizedBox(width: 12),
-                      // Cap so long trailing content wraps instead of
-                      // overflowing the header Row on small screens.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * 0.45,
-                        ),
-                        child: trailing,
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              Expanded(child: body),
-              ControllerLegendBar(prompts: legend, bindings: bindings),
-            ],
+                Expanded(child: body),
+                ControllerLegendBar(prompts: legend, bindings: bindings),
+              ],
+            ),
           ),
         ),
       ),

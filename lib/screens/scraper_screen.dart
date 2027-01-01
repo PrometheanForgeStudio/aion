@@ -298,7 +298,6 @@ class _ScraperScreenState extends ConsumerState<ScraperScreen> {
     return AionScaffold(
       title: 'Artwork & Metadata Scraper',
       extraBindings: {
-        const SingleActivator(LogicalKeyboardKey.gameButtonA): _toggleStart,
         const SingleActivator(LogicalKeyboardKey.gameButtonX): () =>
             _manualMatch(games),
         const SingleActivator(LogicalKeyboardKey.gameButtonY): _editKeys,
@@ -506,10 +505,5 @@ class _ScraperScreenState extends ConsumerState<ScraperScreen> {
         ),
       ),
     );
-  }
-
-  void _toggleStart() {
-    final games = ref.read(allGamesStreamProvider).value ?? const <Game>[];
-    _toggleScrape(games);
   }
 }
