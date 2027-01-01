@@ -64,6 +64,8 @@ class RomScannerService {
     final countsBySystem = <String, int>{};
     final errors = <String>[];
     var m3uCreated = 0;
+    // Folders that could not be read: nothing known under them is deleted.
+    final unreadable = <String>{};
 
     final subDirs = <String, Directory>{};
     await for (final entity in rootDir.list(followLinks: false)) {
@@ -83,18 +85,31 @@ class RomScannerService {
         final singleDiscFiles = <File>[];
         final multiDiscGroups = <String, List<(int, File)>>{};
 
-        try {
-          await for (final entity in sysDir.list(
-            recursive: true,
-            followLinks: false,
-          )) {
+        // Folder by folder, so that one unreadable folder doesn't hide the
+        // rest of the system.
+        final pending = [sysDir];
+        var partial = false;
+        while (pending.isNotEmpty) {
+          final dir = pending.removeLast();
+          final List<FileSystemEntity> entities;
+          try {
+            entities = await dir.list(followLinks: false).toList();
+          } on FileSystemException catch (e) {
+            errors.add('Error scanning ${dir.path}: $e');
+            unreadable.add(dir.path);
+            partial = true;
+            continue;
+          }
+          for (final entity in entities) {
+            if (entity is Directory) pending.add(entity);
             if (entity is! File) continue;
             final fileName = p.basename(entity.path);
             if (fileName.startsWith('.')) continue;
             final ext = p.extension(fileName).toLowerCase();
             if (ext == '.m3u') continue; // rebuilt from disc files
-            if (!system.supportedExtensions.contains(ext) && ext != '.zip')
+            if (!system.supportedExtensions.contains(ext) && ext != '.zip') {
               continue;
+            }
 
             final discMatch = _discTagRegex.firstMatch(fileName);
             if (discMatch != null) {
@@ -106,18 +121,21 @@ class RomScannerService {
               singleDiscFiles.add(entity);
             }
           }
-        } catch (e) {
-          errors.add('Error scanning ${sysDir.path}: $e');
-          continue;
         }
 
         for (final entry in multiDiscGroups.entries) {
           final discs = entry.value..sort((a, b) => a.$1.compareTo(b.$1));
+          final m3uFile = File(p.join(sysDir.path, '${entry.key}.m3u'));
+          // With a folder unread, some discs may be missing from the list:
+          // leave an existing playlist as it is.
+          if (partial && await m3uFile.exists()) {
+            validPaths.add(m3uFile.path);
+            continue;
+          }
           if (discs.length == 1) {
             singleDiscFiles.add(discs.first.$2);
             continue;
           }
-          final m3uFile = File(p.join(sysDir.path, '${entry.key}.m3u'));
           final lines = discs
               .map((d) => p.relative(d.$2.path, from: sysDir.path))
               .join('\n');
@@ -125,6 +143,9 @@ class RomScannerService {
             await m3uFile.writeAsString('$lines\n');
           } catch (e) {
             errors.add('Could not write ${m3uFile.path}: $e');
+            // Keep whatever entries these discs already have.
+            validPaths.add(m3uFile.path);
+            validPaths.addAll(discs.map((d) => d.$2.path));
             continue;
           }
           // The scraper names covers after the playlist; ES-style art uses
@@ -171,6 +192,7 @@ class RomScannerService {
     await database.deleteMissingGames(
       validPaths,
       scannedSystemIds: {for (final s in systems) s.id},
+      unreadableDirs: unreadable,
     );
     try {
       await LibraryMediaService().restoreMetadata(

@@ -4,6 +4,7 @@ import 'dart:io' show File;
 
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path/path.dart' as p;
 
 part 'app_database.g.dart';
 
@@ -162,7 +163,10 @@ class AppDatabase extends _$AppDatabase {
         .watch();
   }
 
+  /// A cover the scan didn't find (one saved outside the ROM folder) is kept
+  /// while its file exists.
   Future<void> upsertScannedGames(List<GamesCompanion> entries) async {
+    await _dropMissingCovers([for (final e in entries) e.filePath.value]);
     await batch((b) {
       for (final entry in entries) {
         b.insert(
@@ -172,7 +176,9 @@ class AppDatabase extends _$AppDatabase {
             (old) => GamesCompanion(
               title: entry.title,
               systemId: entry.systemId,
-              coverPath: entry.coverPath,
+              coverPath: entry.coverPath.value == null
+                  ? const Value.absent()
+                  : entry.coverPath,
             ),
             target: [games.filePath],
           ),
@@ -186,15 +192,24 @@ class AppDatabase extends _$AppDatabase {
   ///
   /// With [scannedSystemIds], a game of any other system is kept while its file
   /// exists: its data pack is off, and its favorites and play count must
-  /// survive until it is back.
+  /// survive until it is back. Games under [unreadableDirs] are always kept,
+  /// because the scan could not tell whether they are still there.
   Future<void> deleteMissingGames(
     Set<String> validFilePaths, {
     Set<String>? scannedSystemIds,
+    Set<String> unreadableDirs = const {},
   }) async {
     final query = select(games)..where((t) => t.sourceId.equals(romsSourceId));
     final stale = [
       for (final g in await query.get())
         if (!validFilePaths.contains(g.filePath) &&
+            !unreadableDirs.any(
+              (d) =>
+                  p.isWithin(d, g.filePath) ||
+                  // A playlist sits above the folder holding its discs.
+                  (g.filePath.endsWith('.m3u') &&
+                      p.isWithin(p.dirname(g.filePath), d)),
+            ) &&
             (scannedSystemIds == null ||
                 scannedSystemIds.contains(g.systemId) ||
                 !File(g.filePath).existsSync()))
@@ -239,12 +254,13 @@ class AppDatabase extends _$AppDatabase {
   /// Forgets cover files that no longer exist (a renamed game folder or
   /// image), so the source or the scraper can fill them again.
   Future<void> _dropMissingCovers(List<String> filePaths) async {
-    final rows =
-        await (select(games)..where(
-              (t) => t.filePath.isIn(filePaths) & t.coverPath.isNotNull(),
-            ))
-            .get();
-    for (final game in rows) {
+    // Filtered here rather than with `IN`: a large library has more paths
+    // than SQLite accepts as variables.
+    final wanted = filePaths.toSet();
+    final rows = await (select(
+      games,
+    )..where((t) => t.coverPath.isNotNull())).get();
+    for (final game in rows.where((g) => wanted.contains(g.filePath))) {
       final cover = game.coverPath!;
       if (cover.startsWith('http') || File(cover).existsSync()) continue;
       await (update(games)..where((t) => t.id.equals(game.id))).write(
