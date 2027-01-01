@@ -4,6 +4,7 @@ import '../theme/aion_theme.dart';
 
 import 'package:installed_apps/installed_apps.dart';
 
+import '../widgets/focus_keeper.dart';
 import '../widgets/gamepad_focus_card.dart';
 
 /// Grid of launchable Android apps; embedded in the library as the "Android Apps" tab.
@@ -47,6 +48,7 @@ class AndroidAppsViewState extends State<AndroidAppsView> {
         _apps = apps;
         _loading = false;
       });
+      FocusKeeper.recheck(context);
     }
   }
 
@@ -77,7 +79,10 @@ class AndroidAppsViewState extends State<AndroidAppsView> {
       itemCount: _apps.length,
       itemBuilder: (context, i) {
         final app = _apps[i];
+        // Only reports which app is focused; the card takes the focus.
         return Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
           onFocusChange: (f) {
             if (f) _focused.value = app;
           },

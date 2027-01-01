@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:path/path.dart' as p;
 
+import 'focus_keeper.dart';
 import 'gamepad_focus_card.dart';
 
 /// Gamepad-friendly local folder browser. Roots are internal storage and any
@@ -116,53 +117,58 @@ class _FolderBrowserState extends State<_FolderBrowser> {
       },
       child: AlertDialog(
         title: Text(widget.title),
-        content: SizedBox(
-          width: 620,
-          height: 420,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _current ?? 'Storage volumes',
-                style: const TextStyle(color: Colors.white54),
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 8),
-              if (_error != null)
+        content: FocusKeeper(
+          child: SizedBox(
+            width: 620,
+            height: 420,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  _error!,
-                  style: const TextStyle(color: Colors.amberAccent),
+                  _current ?? 'Storage volumes',
+                  style: const TextStyle(color: Colors.white54),
+                  overflow: TextOverflow.ellipsis,
                 ),
-              Expanded(
-                child: _entries.isEmpty && _error == null
-                    ? const Center(
-                        child: Text(
-                          'No subfolders',
-                          style: TextStyle(color: Colors.white54),
-                        ),
-                      )
-                    : ListView.builder(
-                        itemCount: _entries.length + (_current == null ? 0 : 1),
-                        itemBuilder: (_, i) {
-                          if (_current != null && i == 0) {
+                const SizedBox(height: 8),
+                if (_error != null)
+                  Text(
+                    _error!,
+                    style: const TextStyle(color: Colors.amberAccent),
+                  ),
+                Expanded(
+                  child: _entries.isEmpty && _error == null
+                      ? const Center(
+                          child: Text(
+                            'No subfolders',
+                            style: TextStyle(color: Colors.white54),
+                          ),
+                        )
+                      : ListView.builder(
+                          itemCount:
+                              _entries.length + (_current == null ? 0 : 1),
+                          itemBuilder: (_, i) {
+                            if (_current != null && i == 0) {
+                              return _row(
+                                Icons.arrow_upward,
+                                '.. (up)',
+                                _up,
+                                autofocus: true,
+                              );
+                            }
+                            final e = _entries[i - (_current == null ? 0 : 1)];
                             return _row(
-                              Icons.arrow_upward,
-                              '.. (up)',
-                              _up,
-                              autofocus: true,
+                              _current == null
+                                  ? Icons.sd_storage
+                                  : Icons.folder,
+                              e.label,
+                              () => _open(e.path),
+                              autofocus: i == 0,
                             );
-                          }
-                          final e = _entries[i - (_current == null ? 0 : 1)];
-                          return _row(
-                            _current == null ? Icons.sd_storage : Icons.folder,
-                            e.label,
-                            () => _open(e.path),
-                            autofocus: i == 0,
-                          );
-                        },
-                      ),
-              ),
-            ],
+                          },
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
