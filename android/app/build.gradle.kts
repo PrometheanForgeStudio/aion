@@ -29,11 +29,27 @@ android {
         versionName = flutter.versionName
     }
 
+    // The release key lives outside the repository and is passed in through the
+    // environment. Without it, builds use the debug key so that
+    // `flutter run --release` works for everyone.
+    val releaseKeystore = System.getenv("AION_KEYSTORE")
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("AION_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("AION_KEY_ALIAS")
+                // PKCS12 keystores use one password for the store and the key.
+                keyPassword = System.getenv("AION_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig =
+                signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
 }
