@@ -16,13 +16,18 @@ import 'sources/steam_source.dart';
 List<LibrarySource> defaultLibrarySources(
   HostAccess host, {
   required Future<String?> Function() romRoot,
+  Future<String?> Function()? gameNativeCustomFolder,
 }) => [
   SteamSource(host),
   EpicSource(host),
   GogSource(host),
   ItchSource(host),
   HeroicSource(host),
-  GameNativeSource(host, romRoot: romRoot),
+  GameNativeSource(
+    host,
+    romRoot: romRoot,
+    customFolder: gameNativeCustomFolder,
+  ),
 ];
 
 class SourceSyncResult {
@@ -127,7 +132,12 @@ class LibrarySyncService {
     title: e.title,
     // `filePath` is the table's unique key, so store games get a synthetic one.
     filePath: '${e.sourceId}:${e.externalId}',
-    coverPath: Value(e.coverUrl?.toString()),
+    // Art found on disk is stored as a plain path, like ROM covers.
+    coverPath: Value(
+      e.coverUrl?.scheme == 'file'
+          ? e.coverUrl!.toFilePath()
+          : e.coverUrl?.toString(),
+    ),
     sourceId: Value(e.sourceId),
     externalId: Value(e.externalId),
     launchTarget: Value(e.launchTarget),

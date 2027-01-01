@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'dart:io' show File;
 
 import 'package:drift/drift.dart';
@@ -65,6 +67,10 @@ class CollectionGames extends Table {
   @override
   Set<Column> get primaryKey => {collectionId, gameId};
 }
+
+/// `Games.sourceId` of GameNative games, shared with the scraper: the only store
+/// source whose games can come without artwork that the scraper should fill.
+const gameNativeSourceId = 'gamenative';
 
 /// `Games.sourceId` of scanned ROMs.
 const romsSourceId = 'roms';
@@ -203,26 +209,48 @@ class AppDatabase extends _$AppDatabase {
 
   /// Inserts new store games and refreshes known ones (matched by source and
   /// external id). User data (favorite, play count, override, scraped
-  /// metadata) is never overwritten; an uninstalled game that is reported
-  /// again becomes installed.
+  /// metadata) is never overwritten; a source's cover only fills an empty one,
+  /// and an uninstalled game that is reported again becomes installed.
   Future<void> upsertSourceGames(List<GamesCompanion> entries) async {
+    await _dropMissingCovers([for (final e in entries) e.filePath.value]);
     await batch((b) {
       for (final entry in entries) {
         b.insert(
           games,
           entry,
-          onConflict: DoUpdate(
-            (old) => GamesCompanion(
-              title: entry.title,
-              systemId: entry.systemId,
-              launchTarget: entry.launchTarget,
-              isInstalled: const Value(true),
+          onConflict: DoUpdate<$GamesTable, Game>(
+            (old) => GamesCompanion.custom(
+              title: Variable(entry.title.value),
+              systemId: Variable(entry.systemId.value),
+              launchTarget: Variable(entry.launchTarget.value),
+              isInstalled: const Constant(true),
+              coverPath: coalesce([
+                old.coverPath,
+                Variable<String>(entry.coverPath.value),
+              ]),
             ),
             target: [games.filePath],
           ),
         );
       }
     });
+  }
+
+  /// Forgets cover files that no longer exist (a renamed game folder or
+  /// image), so the source or the scraper can fill them again.
+  Future<void> _dropMissingCovers(List<String> filePaths) async {
+    final rows =
+        await (select(games)..where(
+              (t) => t.filePath.isIn(filePaths) & t.coverPath.isNotNull(),
+            ))
+            .get();
+    for (final game in rows) {
+      final cover = game.coverPath!;
+      if (cover.startsWith('http') || File(cover).existsSync()) continue;
+      await (update(games)..where((t) => t.id.equals(game.id))).write(
+        const GamesCompanion(coverPath: Value(null)),
+      );
+    }
   }
 
   /// Flags [sourceId]'s games that are not in [presentExternalIds] as not

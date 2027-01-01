@@ -10,6 +10,7 @@ class HostAccess {
     Map<String, String>? environment,
     Future<String?> Function(String path)? readText,
     Future<List<String>> Function(String dir)? listFiles,
+    Future<List<String>> Function(String dir)? listDirs,
     Future<bool> Function(String dir)? dirExists,
     bool Function(String path)? fileExists,
     Future<ProcessResult> Function(String exe, List<String> args)? run,
@@ -18,6 +19,7 @@ class HostAccess {
        env = environment ?? Platform.environment,
        _readText = readText ?? _defaultReadText,
        _listFiles = listFiles ?? _defaultListFiles,
+       _listDirs = listDirs ?? _defaultListDirs,
        _dirExists = dirExists ?? ((d) => Directory(d).exists()),
        _fileExists = fileExists ?? ((f) => File(f).existsSync()),
        _run = run ?? Process.run,
@@ -27,6 +29,7 @@ class HostAccess {
   final Map<String, String> env;
   final Future<String?> Function(String path) _readText;
   final Future<List<String>> Function(String dir) _listFiles;
+  final Future<List<String>> Function(String dir) _listDirs;
   final Future<bool> Function(String dir) _dirExists;
   final bool Function(String path) _fileExists;
   final Future<ProcessResult> Function(String exe, List<String> args) _run;
@@ -52,6 +55,9 @@ class HostAccess {
 
   /// Full paths of the files directly inside [dir]; empty if it is missing.
   Future<List<String>> listFiles(String dir) => _listFiles(dir);
+
+  /// Full paths of the folders directly inside [dir]; empty if it is missing.
+  Future<List<String>> listDirs(String dir) => _listDirs(dir);
 
   Future<bool> dirExists(String dir) => _dirExists(dir);
 
@@ -83,6 +89,17 @@ class HostAccess {
       return [
         await for (final e in Directory(dir).list(followLinks: false))
           if (e is File) e.path,
+      ];
+    } on FileSystemException {
+      return const [];
+    }
+  }
+
+  static Future<List<String>> _defaultListDirs(String dir) async {
+    try {
+      return [
+        await for (final e in Directory(dir).list(followLinks: false))
+          if (e is Directory) e.path,
       ];
     } on FileSystemException {
       return const [];

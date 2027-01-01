@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:aion_launcher/database/app_database.dart';
 import 'package:aion_launcher/library/library_source.dart';
 import 'package:aion_launcher/library/library_sync_service.dart';
@@ -49,6 +51,38 @@ void main() {
     steam = FakeSource('steam');
   });
   tearDown(() => db.close());
+
+  test('a cover found on disk fills an empty one and never replaces', () async {
+    SourceEntry game(Uri? cover) => SourceEntry(
+      sourceId: 'steam',
+      externalId: '1',
+      title: 'Game',
+      systemId: 'steam',
+      launchTarget: 'steam://1',
+      coverUrl: cover,
+    );
+
+    steam.next = [game(null)];
+    await sync.sync([steam], db);
+    expect((await all()).single.coverPath, isNull);
+
+    final dir = Directory.systemTemp.createTempSync('aion_cover');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final first = File('${dir.path}/cover.png')..createSync();
+    steam.next = [game(first.uri)];
+    await sync.sync([steam], db);
+    expect((await all()).single.coverPath, first.path);
+
+    steam.next = [game(Uri.parse('https://img.test/other.jpg'))];
+    await sync.sync([steam], db);
+    expect((await all()).single.coverPath, first.path);
+
+    // Renamed on disk: the old path is dropped and the new one taken.
+    final renamed = first.renameSync('${dir.path}/coverv.png');
+    steam.next = [game(renamed.uri)];
+    await sync.sync([steam], db);
+    expect((await all()).single.coverPath, renamed.path);
+  });
 
   test('adds new games with their source data', () async {
     steam.next = [entry('steam', '10', 'Counter-Strike')];

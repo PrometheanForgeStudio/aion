@@ -74,7 +74,8 @@ Rules:
 
 GameNative notes:
 - GameNative's own database is private, so the export files are the only source. The format and intent come from GameNative's `FrontendSyncManager` and `IntentLaunchManager`.
-- `.pcgame` (custom games) is ignored: GameNative writes its Steam games into that export.
+- `.pcgame` (custom games) is ignored: GameNative writes its Steam games into that export. Custom games are read from the `.gamenative` id file GameNative writes in each game folder, in `GameNative/CustomGames` on every volume and in the folder chosen in Settings. Folders in GameNative's private storage are unreadable, and GameNative moves games from its shared folders on internal storage there when it opens them.
+- Covers: Steam CDN, or `coverv`/`cover` in a custom game's folder. The scraper also covers GameNative games that have none.
 - Titles come from the file names, where `_` stands for a character a file name can't hold.
 
 itch and Heroic notes:
