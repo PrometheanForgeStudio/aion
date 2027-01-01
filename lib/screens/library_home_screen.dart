@@ -9,6 +9,7 @@ import '../database/app_database.dart';
 import '../models/config_models.dart';
 import '../providers/app_providers.dart';
 import '../widgets/controller_legend_bar.dart';
+import '../widgets/focus_keeper.dart';
 import '../widgets/game_cover.dart';
 import '../widgets/gamepad_focus_card.dart';
 import '../widgets/system_menu_overlay.dart';
@@ -26,6 +27,7 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen> {
   final _appsKey = GlobalKey<AndroidAppsViewState>();
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
+  final _keeper = GlobalKey<FocusKeeperState>();
   bool _searching = false;
 
   @override
@@ -55,7 +57,6 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen> {
     } else {
       _searchController.clear();
       ref.read(searchQueryProvider.notifier).state = '';
-      FocusScope.of(context).unfocus();
     }
   }
 
@@ -106,14 +107,17 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen> {
       const SingleActivator(LogicalKeyboardKey.gameButtonY): () =>
           _appsKey.currentState?.openInfo(),
       const SingleActivator(LogicalKeyboardKey.gameButtonX): _toggleSearch,
+      // The library is the root screen, so B only means "close search".
+      if (_searching)
+        const SingleActivator(LogicalKeyboardKey.gameButtonB): _toggleSearch,
     };
 
     return CallbackShortcuts(
       bindings: bindings,
       child: Scaffold(
         body: SafeArea(
-          child: Focus(
-            autofocus: true,
+          child: FocusKeeper(
+            key: _keeper,
             child: Column(
               children: [
                 Padding(
@@ -154,27 +158,42 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen> {
                       if (_searching && !isApps)
                         SizedBox(
                           width: 220,
-                          child: TextField(
-                            controller: _searchController,
-                            focusNode: _searchFocus,
-                            decoration: const InputDecoration(
-                              hintText: 'Search games',
-                              isDense: true,
-                              border: InputBorder.none,
+                          // A text field keeps the arrow keys to itself; Down
+                          // leaves it for the results.
+                          child: CallbackShortcuts(
+                            bindings: {
+                              const SingleActivator(
+                                LogicalKeyboardKey.arrowDown,
+                              ): () =>
+                                  _keeper.currentState?.focusFirst(),
+                            },
+                            child: TextField(
+                              controller: _searchController,
+                              focusNode: _searchFocus,
+                              decoration: const InputDecoration(
+                                hintText: 'Search games',
+                                isDense: true,
+                                border: InputBorder.none,
+                              ),
+                              onChanged: (v) =>
+                                  ref.read(searchQueryProvider.notifier).state =
+                                      v,
+                              onSubmitted: (_) =>
+                                  _keeper.currentState?.focusFirst(),
                             ),
-                            onChanged: (v) =>
-                                ref.read(searchQueryProvider.notifier).state =
-                                    v,
                           ),
                         ),
                       if (!isApps)
-                        IconButton(
-                          tooltip: _searching ? 'Close search' : 'Search',
-                          icon: Icon(
-                            _searching ? Icons.close : Icons.search,
-                            color: Colors.white70,
+                        // Touch only: a gamepad uses X.
+                        ExcludeFocus(
+                          child: IconButton(
+                            tooltip: _searching ? 'Close search' : 'Search',
+                            icon: Icon(
+                              _searching ? Icons.close : Icons.search,
+                              color: Colors.white70,
+                            ),
+                            onPressed: _toggleSearch,
                           ),
-                          onPressed: _toggleSearch,
                         ),
                       const SizedBox(width: 10),
                       const Icon(Icons.wifi, color: Colors.white70),
@@ -417,26 +436,34 @@ class _GameGrid extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(height: 8),
         itemBuilder: (_, i) => SizedBox(
           height: 64,
-          child: GamepadFocusCard(
-            autofocus: i == 0,
-            accentColor: accent,
-            onActivate: () => onOpen(games[i]),
-            child: Container(
-              color: context.aion.cardAlt,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      games[i].title,
-                      style: const TextStyle(fontSize: 18),
+          child: _QuickOptionsFocus(
+            onQuick: () => onQuick(games[i]),
+            child: GamepadFocusCard(
+              autofocus: i == 0,
+              accentColor: accent,
+              onActivate: () => onOpen(games[i]),
+              child: Container(
+                color: context.aion.cardAlt,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        games[i].title,
+                        style: const TextStyle(fontSize: 18),
+                      ),
                     ),
-                  ),
-                  Text(
-                    shortFor[games[i].systemId] ?? '',
-                    style: const TextStyle(color: Colors.white54),
-                  ),
-                ],
+                    if (games[i].isFavorite)
+                      const Padding(
+                        padding: EdgeInsets.only(right: 12),
+                        child: Icon(Icons.favorite, color: Colors.pinkAccent),
+                      ),
+                    Text(
+                      shortFor[games[i].systemId] ?? '',
+                      style: const TextStyle(color: Colors.white54),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

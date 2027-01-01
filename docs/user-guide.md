@@ -40,7 +40,7 @@ For emulators that cannot read archives, Aion extracts `.zip` files to a cache f
 Press **START** in the library.
 
 - **Select Root ROMs Directory.** Choose the folder that holds your system folders.
-- **Rescan All Configured Systems.** Scans recursively, drops tags such as `(USA)` or `[!]` from titles, groups multi-disc games and removes entries whose files no longer exist.
+- **Rescan All Configured Systems.** Scans recursively, drops tags such as `(USA)` or `[!]` from titles, groups multi-disc games and removes entries whose files no longer exist. Entries under a folder that cannot be read are kept, and the error is shown.
 - **System Folder Mapping & Launcher Mode.** Lists each system with its default emulator and supported extensions, and whether its folder was found. Press **A** to edit the folder names for a system (comma separated).
 - **Configured Emulators.** Each emulator shows **INSTALLED** or **MISSING**. On Windows, Linux and macOS, press **A** on an emulator to see which program Aion will launch. **Choose program…** lets you pick the emulator's executable (on macOS, its `.app`), **Use automatic detection** goes back to searching, and **Download page** opens the emulator's site. The picker is the system file dialog, so it needs a mouse or keyboard.
 - **Data Packs** (Android). Turn on your own system and emulator definitions from the `aion_packs` folder in your ROM root. **A** turns a pack on or off, showing what it adds or replaces first; **X** re-reads the folder. See [data packs](configuration.md#data-packs).
@@ -49,6 +49,8 @@ Press **START** in the library.
 ### Multi-disc games
 
 If a folder has files like `Game (Disc 1).chd` and `Game (Disc 2).chd`, Aion writes `Game.m3u` listing them in disc order, and shows only the playlist. It recognizes `Disc`, `Disk` and `CD` followed by a number, optionally with `of N`, in parentheses or brackets. A game with only one disc is left alone.
+
+When a disc has a cue sheet and track files, the playlist lists the cue sheet. Each region gets its own playlist: the first keeps the plain name (the USA release, unless a playlist already exists for another) and the others add the region, such as `Game (JAPAN).m3u`. Other copies of a disc, such as another language or revision, are listed on their own.
 
 ## Artwork & Metadata Scraper
 

@@ -14,7 +14,7 @@ Aion uses Android's standard gamepad key codes: A, B, X, Y, L1, R1, SELECT and S
 | D-pad, left stick | Move focus |
 | A | Open game details (or launch an app on the Android Apps tab) |
 | Y | Quick option for the focused game: toggle favorite (or App Info for an app) |
-| X | Search |
+| X | Search; press again to close (B also closes it, D-pad down moves to the results) |
 | SELECT | Open the system menu |
 | START | Open Settings |
 

@@ -86,6 +86,11 @@ class RomStager {
 
   static Future<List<String>> _references(String path) async {
     final ext = p.extension(path).toLowerCase();
+    // A .ccd doesn't name its data: it is the files of the same name.
+    if (ext == '.ccd') {
+      final stem = p.basenameWithoutExtension(path);
+      return ['$stem.img', '$stem.sub'];
+    }
     if (ext != '.m3u' && ext != '.cue' && ext != '.gdi') return const [];
     final text = utf8.decode(
       await File(path).readAsBytes(),
