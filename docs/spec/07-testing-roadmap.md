@@ -18,7 +18,7 @@ Caveats: screens touching real `AppDatabase` (BIOS, SaveSync, Achievements) need
 - `withOpacity` is deprecated in current Flutter → `withValues(alpha:)`.
 - `saveSyncServiceProvider` defined twice (screen + providers) → keep one.
 - ZipFileEncoder API differs across `archive` versions (check against resolved version).
-- BIOS MD5 constants unverified; TheGamesDB developer lookup incomplete; RA game list hardcoded.
+- BIOS MD5 constants unverified; RA game list hardcoded.
 - Launcher intent extras for PPSSPP/RetroArch not specified.
 - Mockups show features absent from source code: custom playlists, layout modes, manual match, trophies view, reboot/sleep, subfolder mapping.
 
