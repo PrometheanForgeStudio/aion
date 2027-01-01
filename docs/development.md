@@ -63,6 +63,35 @@ After changing a Drift table, bump `schemaVersion`, add a migration in `onUpgrad
 dart run build_runner build --delete-conflicting-outputs
 ```
 
+## Releasing
+
+Pushing a `v<version>` tag runs `.github/workflows/release.yml`, which tests, builds a signed APK and publishes it as a GitHub release. Versions starting with `0.` are marked as pre-releases.
+
+**Once, by a maintainer:** create the signing key outside the repository. `keytool` asks for a password and your name.
+
+```sh
+keytool -genkeypair -v -storetype PKCS12 -keystore ~/aion-release.keystore \
+  -alias aion -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Back up the file and the password. If either is lost, installed copies can never be updated. Then add them as repository secrets; the last two commands prompt for the value:
+
+```sh
+base64 -i ~/aion-release.keystore | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEY_ALIAS --body aion
+gh secret set ANDROID_KEYSTORE_PASSWORD
+```
+
+**For each release:** in a pull request, set `version` in `pubspec.yaml`, raising the number after `+` every time. After it is merged, tag that commit on `main`:
+
+```sh
+git fetch origin
+git tag v0.1.0 origin/main
+git push origin v0.1.0
+```
+
+To sign a build on your own machine, set `AION_KEYSTORE` (the file's full path), `AION_KEYSTORE_PASSWORD` and `AION_KEY_ALIAS`. Without `AION_KEYSTORE`, release builds use the debug key.
+
 ## Testing
 
 ```sh
@@ -90,7 +119,6 @@ flutter test --update-goldens            # refresh screenshots after intended UI
 - Only upload is implemented for save sync; there is no restore.
 - RetroAchievements shows your points and basic stats; a full per-game list is not complete.
 - ScreenScraper support needs developer credentials and has not been verified against the live API.
-- TheGamesDB returns publisher IDs, so developer names can be incomplete.
 - Scanning SAF folders into the main library is unfinished.
 - API keys and passwords are stored unencrypted.
 - Device reboot and sleep cannot be done from pure Dart.

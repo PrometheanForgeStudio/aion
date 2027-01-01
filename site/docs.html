@@ -27,7 +27,7 @@
 <a class="top" href="#user-guide">User guide</a><a class="s" href="#user-guide-library">Library</a><a class="s" href="#user-guide-game-detail">Game detail</a><a class="s" href="#user-guide-settings--library-manager">Settings &amp; Library Manager</a><a class="s" href="#user-guide-artwork--metadata-scraper">Artwork &amp; Metadata Scraper</a><a class="s" href="#user-guide-core--bios-manager">Core &amp; BIOS Manager</a><a class="s" href="#user-guide-collections">Collections</a><a class="s" href="#user-guide-theme--appearance">Theme &amp; Appearance</a><a class="s" href="#user-guide-retroachievements--stats">RetroAchievements &amp; Stats</a><a class="s" href="#user-guide-cloud-save--state-sync">Cloud Save &amp; State Sync</a><a class="s" href="#user-guide-controller--hotkey-mapper">Controller &amp; Hotkey Mapper</a><a class="s" href="#user-guide-scoped-storage-saf-manager">Scoped Storage (SAF) Manager</a><a class="s" href="#user-guide-android-apps">Android Apps</a><a class="s" href="#user-guide-system-menu">System menu</a>
 <a class="top" href="#controls">Controls</a><a class="s" href="#controls-button-map">Button map</a><a class="s" href="#controls-face-button-layout">Face button layout</a><a class="s" href="#controls-input-tester">Input tester</a><a class="s" href="#controls-touch-and-keyboard">Touch and keyboard</a>
 <a class="top" href="#configuration">Configuration</a><a class="s" href="#configuration-systems">Systems</a><a class="s" href="#configuration-emulator-profiles">Emulator profiles</a><a class="s" href="#configuration-data-packs">Data packs</a><a class="s" href="#configuration-settings">Settings</a><a class="s" href="#configuration-where-aion-stores-things">Where Aion stores things</a><a class="s" href="#configuration-android-permissions">Android permissions</a>
-<a class="top" href="#development">Development</a><a class="s" href="#development-stack">Stack</a><a class="s" href="#development-project-layout">Project layout</a><a class="s" href="#development-how-it-fits-together">How it fits together</a><a class="s" href="#development-build-and-run">Build and run</a><a class="s" href="#development-testing">Testing</a><a class="s" href="#development-contributing">Contributing</a><a class="s" href="#development-known-limitations">Known limitations</a><a class="s" href="#development-the-original-specification">The original specification</a>
+<a class="top" href="#development">Development</a><a class="s" href="#development-stack">Stack</a><a class="s" href="#development-project-layout">Project layout</a><a class="s" href="#development-how-it-fits-together">How it fits together</a><a class="s" href="#development-build-and-run">Build and run</a><a class="s" href="#development-releasing">Releasing</a><a class="s" href="#development-testing">Testing</a><a class="s" href="#development-contributing">Contributing</a><a class="s" href="#development-known-limitations">Known limitations</a><a class="s" href="#development-the-original-specification">The original specification</a>
 <a class="top" href="#troubleshooting">Troubleshooting &amp; FAQ</a><a class="s" href="#troubleshooting-my-games-do-not-show-up">My games do not show up</a><a class="s" href="#troubleshooting-aion-cannot-read-my-storage">Aion cannot read my storage</a><a class="s" href="#troubleshooting-an-emulator-shows-missing-but-it-is-installed">An emulator shows MISSING but it is installed</a><a class="s" href="#troubleshooting-an-emulator-shows-missing-on-windows-linux-or-macos">An emulator shows MISSING on Windows, Linux or macOS</a><a class="s" href="#troubleshooting-the-game-does-not-start-or-the-emulator-opens-to-its-menu">The game does not start, or the emulator opens to its menu</a><a class="s" href="#troubleshooting-archives-are-not-supported">"Archives are not supported"</a><a class="s" href="#troubleshooting-covers-are-not-downloading">Covers are not downloading</a><a class="s" href="#troubleshooting-a-bios-shows-md5-mismatch">A BIOS shows MD5 MISMATCH</a><a class="s" href="#troubleshooting-controller-buttons-are-swapped-or-wrong">Controller buttons are swapped or wrong</a><a class="s" href="#troubleshooting-the-stick-drifts-or-is-too-sensitive">The stick drifts or is too sensitive</a><a class="s" href="#troubleshooting-faq">FAQ</a>
 </nav>
 <div class="docbody">
@@ -707,6 +707,23 @@ flutter run
 <p>After changing a Drift table, bump <code>schemaVersion</code>, add a migration in <code>onUpgrade</code> and run:</p>
 <pre><code class="language-sh">dart run build_runner build --delete-conflicting-outputs
 </code></pre>
+<h3 id="development-releasing">Releasing</h3>
+<p>Pushing a <code>v&lt;version&gt;</code> tag runs <code>.github/workflows/release.yml</code>, which tests, builds a signed APK and publishes it as a GitHub release. Versions starting with <code>0.</code> are marked as pre-releases.</p>
+<p><strong>Once, by a maintainer:</strong> create the signing key outside the repository. <code>keytool</code> asks for a password and your name.</p>
+<pre><code class="language-sh">keytool -genkeypair -v -storetype PKCS12 -keystore ~/aion-release.keystore \
+  -alias aion -keyalg RSA -keysize 4096 -validity 10000
+</code></pre>
+<p>Back up the file and the password. If either is lost, installed copies can never be updated. Then add them as repository secrets; the last two commands prompt for the value:</p>
+<pre><code class="language-sh">base64 -i ~/aion-release.keystore | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEY_ALIAS --body aion
+gh secret set ANDROID_KEYSTORE_PASSWORD
+</code></pre>
+<p><strong>For each release:</strong> in a pull request, set <code>version</code> in <code>pubspec.yaml</code>, raising the number after <code>+</code> every time. After it is merged, tag that commit on <code>main</code>:</p>
+<pre><code class="language-sh">git fetch origin
+git tag v0.1.0 origin/main
+git push origin v0.1.0
+</code></pre>
+<p>To sign a build on your own machine, set <code>AION_KEYSTORE</code> (the file's full path), <code>AION_KEYSTORE_PASSWORD</code> and <code>AION_KEY_ALIAS</code>. Without <code>AION_KEYSTORE</code>, release builds use the debug key.</p>
 <h3 id="development-testing">Testing</h3>
 <pre><code class="language-sh">flutter analyze
 flutter test
@@ -732,7 +749,6 @@ flutter test --update-goldens            # refresh screenshots after intended UI
 <li>Only upload is implemented for save sync; there is no restore.</li>
 <li>RetroAchievements shows your points and basic stats; a full per-game list is not complete.</li>
 <li>ScreenScraper support needs developer credentials and has not been verified against the live API.</li>
-<li>TheGamesDB returns publisher IDs, so developer names can be incomplete.</li>
 <li>Scanning SAF folders into the main library is unfinished.</li>
 <li>API keys and passwords are stored unencrypted.</li>
 <li>Device reboot and sleep cannot be done from pure Dart.</li>
