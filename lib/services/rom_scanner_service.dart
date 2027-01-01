@@ -6,7 +6,9 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../database/app_database.dart';
 import '../models/config_models.dart';
+import 'disc_sets.dart';
 import 'library_media_service.dart';
+import 'rom_stager.dart';
 
 class ScanReport {
   final int totalFound;
@@ -123,50 +125,70 @@ class RomScannerService {
           }
         }
 
-        for (final entry in multiDiscGroups.entries) {
-          final discs = entry.value..sort((a, b) => a.$1.compareTo(b.$1));
-          final m3uFile = File(p.join(sysDir.path, '${entry.key}.m3u'));
+        for (final MapEntry(key: title, value: files)
+            in multiDiscGroups.entries) {
+          final titleList = File(p.join(sysDir.path, '$title.m3u'));
+          final existed = await titleList.exists();
           // With a folder unread, some discs may be missing from the list:
           // leave an existing playlist as it is.
-          if (partial && await m3uFile.exists()) {
-            validPaths.add(m3uFile.path);
+          if (partial && existed) {
+            // Keep every entry these discs have, listed on their own or not.
+            validPaths.add(titleList.path);
+            validPaths.addAll(files.map((d) => d.$2.path));
             continue;
           }
-          if (discs.length == 1) {
-            singleDiscFiles.add(discs.first.$2);
-            continue;
-          }
-          final lines = discs
-              .map((d) => p.relative(d.$2.path, from: sysDir.path))
-              .join('\n');
-          try {
-            await m3uFile.writeAsString('$lines\n');
-          } catch (e) {
-            errors.add('Could not write ${m3uFile.path}: $e');
-            // Keep whatever entries these discs already have.
-            validPaths.add(m3uFile.path);
-            validPaths.addAll(discs.map((d) => d.$2.path));
-            continue;
-          }
-          // The scraper names covers after the playlist; ES-style art uses
-          // the first disc's name.
-          final coverPath =
-              await _findLocalCoverArt(sysDir.path, entry.key) ??
-              await _findLocalCoverArt(
-                sysDir.path,
-                p.basenameWithoutExtension(discs.first.$2.path),
-              );
-          validPaths.add(m3uFile.path);
-          systemCount++;
-          m3uCreated++;
-          entriesToUpsert.add(
-            GamesCompanion(
-              systemId: Value(system.id),
-              title: Value(entry.key),
-              filePath: Value(m3uFile.path),
-              coverPath: Value(coverPath),
-            ),
+          // The data files that a cue sheet of this title already stands for.
+          final covered = <String>{
+            for (final (_, f) in files)
+              if (DiscSets.isDescriptor(f))
+                for (final data in await RomStager.filesOf(f.path)) data.path,
+          };
+          final sets = DiscSets.plan(
+            title,
+            files,
+            covered: covered,
+            previousFirst: existed ? await _firstDisc(titleList) : null,
           );
+          singleDiscFiles.addAll(sets.singles);
+          final successor = sets.successor;
+          if (successor != null) {
+            await database.moveGame(titleList.path, successor.path);
+          }
+
+          for (final (:name, :discs) in sets.playlists) {
+            final m3uFile = File(p.join(sysDir.path, '$name.m3u'));
+            final lines = discs
+                .map((d) => p.relative(d.path, from: sysDir.path))
+                .join('\n');
+            try {
+              await m3uFile.writeAsString('$lines\n');
+            } catch (e) {
+              errors.add('Could not write ${m3uFile.path}: $e');
+              // Keep whatever entries these discs already have.
+              validPaths.add(m3uFile.path);
+              validPaths.addAll(discs.map((d) => d.path));
+              continue;
+            }
+            // The scraper names covers after the playlist; ES-style art uses
+            // the first disc's name.
+            final coverPath =
+                await _findLocalCoverArt(sysDir.path, name) ??
+                await _findLocalCoverArt(
+                  sysDir.path,
+                  p.basenameWithoutExtension(discs.first.path),
+                );
+            validPaths.add(m3uFile.path);
+            systemCount++;
+            m3uCreated++;
+            entriesToUpsert.add(
+              GamesCompanion(
+                systemId: Value(system.id),
+                title: Value(sanitizeTitle('$name.m3u')),
+                filePath: Value(m3uFile.path),
+                coverPath: Value(coverPath),
+              ),
+            );
+          }
         }
 
         for (final romFile in singleDiscFiles) {
@@ -209,6 +231,19 @@ class RomScannerService {
       countsBySystem: countsBySystem,
       errors: errors,
     );
+  }
+
+  static Future<String?> _firstDisc(File playlist) async {
+    try {
+      for (final line in await playlist.readAsLines()) {
+        if (line.trim().isNotEmpty && !line.startsWith('#')) {
+          return p.normalize(p.join(playlist.parent.path, line.trim()));
+        }
+      }
+    } on FileSystemException {
+      // Unreadable or not text: treat it as new.
+    }
+    return null;
   }
 
   Future<String?> _findLocalCoverArt(

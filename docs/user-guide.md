@@ -50,6 +50,10 @@ Press **START** in the library.
 
 If a folder has files like `Game (Disc 1).chd` and `Game (Disc 2).chd`, Aion writes `Game.m3u` listing them in disc order, and shows only the playlist. It recognizes `Disc`, `Disk` and `CD` followed by a number, optionally with `of N`, in parentheses or brackets. A game with only one disc is left alone.
 
+When a disc has a cue sheet and track files, the playlist lists the cue sheet. Each region gets its own playlist: the first keeps the plain name (the USA release, unless a playlist already exists for another) and the others add the region, such as `Game (JAPAN).m3u`. Other copies of a disc, such as another language or revision, are listed on their own.
+
+Emulators that receive a game as a link (such as DuckStation, Flycast and Yaba Sanshiro) are given access to that one file. A `.cue` or `.m3u` may only open there if the emulator itself has access to your storage.
+
 ## Artwork & Metadata Scraper
 
 Fetches covers, year, developer and synopsis.

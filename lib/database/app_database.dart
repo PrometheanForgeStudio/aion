@@ -187,6 +187,18 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// Points a game's row at another file, keeping its favorite, play count
+  /// and collections. Does nothing if [to] already has a row.
+  Future<void> moveGame(String from, String to) async {
+    final taken = await (select(
+      games,
+    )..where((t) => t.filePath.equals(to))).get();
+    if (taken.isNotEmpty) return;
+    await (update(games)..where((t) => t.filePath.equals(from))).write(
+      GamesCompanion(filePath: Value(to)),
+    );
+  }
+
   /// Removes ROM rows whose file is gone. Store games are left alone: they
   /// are reconciled by [markSourceGamesMissing].
   ///

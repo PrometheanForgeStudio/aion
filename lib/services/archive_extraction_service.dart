@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -25,20 +27,40 @@ class ArchiveExtractionService {
       );
     }
     final cache = await getApplicationCacheDirectory();
+    // The folder is per zip path, not per name: two systems can each have a
+    // Game.zip.
+    final key = sha1.convert(utf8.encode(zipPath)).toString().substring(0, 10);
     final outDir = Directory(
-      p.join(cache.path, 'extracted', p.basenameWithoutExtension(zipPath)),
+      p.join(
+        cache.path,
+        'extracted',
+        '${p.basenameWithoutExtension(zipPath)}-$key',
+      ),
     );
-    if (!await outDir.exists()) await outDir.create(recursive: true);
 
+    // Extract again when the zip was replaced or an extraction was cut short.
+    final stat = await File(zipPath).stat();
+    final signature = '${stat.size}|${stat.modified.millisecondsSinceEpoch}';
     final marker = File(p.join(outDir.path, '.done'));
-    if (!await marker.exists()) {
+    if (!await marker.exists() || await marker.readAsString() != signature) {
+      if (await outDir.exists()) await outDir.delete(recursive: true);
+      await outDir.create(recursive: true);
       await extractFileToDisk(zipPath, outDir.path);
-      await marker.writeAsString(DateTime.now().toIso8601String());
+      await marker.writeAsString(signature);
     }
-    await for (final e in outDir.list(recursive: true)) {
-      if (e is File && wanted.contains(p.extension(e.path).toLowerCase()))
-        return e.path;
+
+    final images = [
+      await for (final e in outDir.list(recursive: true))
+        if (e is File && wanted.contains(p.extension(e.path).toLowerCase()))
+          e.path,
+    ]..sort();
+    // A playlist or cue sheet before the tracks it names.
+    for (final first in const ['.m3u', '.cue', '.gdi']) {
+      for (final image in images) {
+        if (p.extension(image).toLowerCase() == first) return image;
+      }
     }
+    if (images.isNotEmpty) return images.first;
     throw StateError(
       'No supported image (${wanted.join(', ')}) found inside ${p.basename(zipPath)}.',
     );
