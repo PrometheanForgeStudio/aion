@@ -25,8 +25,8 @@
 <a class="top" href="#overview">Overview</a>
 <a class="top" href="#getting-started">Getting started</a><a class="s" href="#getting-started-requirements">Requirements</a><a class="s" href="#getting-started-build-and-install">Build and install</a><a class="s" href="#getting-started-organize-your-roms">Organize your ROMs</a><a class="s" href="#getting-started-first-launch">First launch</a><a class="s" href="#getting-started-install-emulators">Install emulators</a><a class="s" href="#getting-started-get-covers">Get covers</a><a class="s" href="#getting-started-play">Play</a><a class="s" href="#getting-started-make-aion-your-home-screen-optional">Make Aion your home screen (optional)</a>
 <a class="top" href="#user-guide">User guide</a><a class="s" href="#user-guide-library">Library</a><a class="s" href="#user-guide-game-detail">Game detail</a><a class="s" href="#user-guide-settings--library-manager">Settings &amp; Library Manager</a><a class="s" href="#user-guide-artwork--metadata-scraper">Artwork &amp; Metadata Scraper</a><a class="s" href="#user-guide-core--bios-manager">Core &amp; BIOS Manager</a><a class="s" href="#user-guide-collections">Collections</a><a class="s" href="#user-guide-theme--appearance">Theme &amp; Appearance</a><a class="s" href="#user-guide-retroachievements--stats">RetroAchievements &amp; Stats</a><a class="s" href="#user-guide-cloud-save--state-sync">Cloud Save &amp; State Sync</a><a class="s" href="#user-guide-controller--hotkey-mapper">Controller &amp; Hotkey Mapper</a><a class="s" href="#user-guide-scoped-storage-saf-manager">Scoped Storage (SAF) Manager</a><a class="s" href="#user-guide-android-apps">Android Apps</a><a class="s" href="#user-guide-system-menu">System menu</a>
-<a class="top" href="#controls">Controls</a><a class="s" href="#controls-button-map">Button map</a><a class="s" href="#controls-face-button-layout">Face button layout</a><a class="s" href="#controls-analog-stick-deadzone">Analog stick deadzone</a><a class="s" href="#controls-input-tester">Input tester</a><a class="s" href="#controls-touch-and-keyboard">Touch and keyboard</a>
-<a class="top" href="#configuration">Configuration</a><a class="s" href="#configuration-systems">Systems</a><a class="s" href="#configuration-emulator-profiles">Emulator profiles</a><a class="s" href="#configuration-settings">Settings</a><a class="s" href="#configuration-where-aion-stores-things">Where Aion stores things</a><a class="s" href="#configuration-android-permissions">Android permissions</a>
+<a class="top" href="#controls">Controls</a><a class="s" href="#controls-button-map">Button map</a><a class="s" href="#controls-face-button-layout">Face button layout</a><a class="s" href="#controls-input-tester">Input tester</a><a class="s" href="#controls-touch-and-keyboard">Touch and keyboard</a>
+<a class="top" href="#configuration">Configuration</a><a class="s" href="#configuration-systems">Systems</a><a class="s" href="#configuration-emulator-profiles">Emulator profiles</a><a class="s" href="#configuration-data-packs">Data packs</a><a class="s" href="#configuration-settings">Settings</a><a class="s" href="#configuration-where-aion-stores-things">Where Aion stores things</a><a class="s" href="#configuration-android-permissions">Android permissions</a>
 <a class="top" href="#development">Development</a><a class="s" href="#development-stack">Stack</a><a class="s" href="#development-project-layout">Project layout</a><a class="s" href="#development-how-it-fits-together">How it fits together</a><a class="s" href="#development-build-and-run">Build and run</a><a class="s" href="#development-testing">Testing</a><a class="s" href="#development-contributing">Contributing</a><a class="s" href="#development-known-limitations">Known limitations</a><a class="s" href="#development-the-original-specification">The original specification</a>
 <a class="top" href="#troubleshooting">Troubleshooting &amp; FAQ</a><a class="s" href="#troubleshooting-my-games-do-not-show-up">My games do not show up</a><a class="s" href="#troubleshooting-aion-cannot-read-my-storage">Aion cannot read my storage</a><a class="s" href="#troubleshooting-an-emulator-shows-missing-but-it-is-installed">An emulator shows MISSING but it is installed</a><a class="s" href="#troubleshooting-an-emulator-shows-missing-on-windows-linux-or-macos">An emulator shows MISSING on Windows, Linux or macOS</a><a class="s" href="#troubleshooting-the-game-does-not-start-or-the-emulator-opens-to-its-menu">The game does not start, or the emulator opens to its menu</a><a class="s" href="#troubleshooting-archives-are-not-supported">"Archives are not supported"</a><a class="s" href="#troubleshooting-covers-are-not-downloading">Covers are not downloading</a><a class="s" href="#troubleshooting-a-bios-shows-md5-mismatch">A BIOS shows MD5 MISMATCH</a><a class="s" href="#troubleshooting-controller-buttons-are-swapped-or-wrong">Controller buttons are swapped or wrong</a><a class="s" href="#troubleshooting-the-stick-drifts-or-is-too-sensitive">The stick drifts or is too sensitive</a><a class="s" href="#troubleshooting-faq">FAQ</a>
 </nav>
@@ -158,6 +158,7 @@ flutter build apk      # or produce an APK to sideload
 <li><strong>Rescan All Configured Systems.</strong> Scans recursively, drops tags such as <code>(USA)</code> or <code>[!]</code> from titles, groups multi-disc games and removes entries whose files no longer exist.</li>
 <li><strong>System Folder Mapping &amp; Launcher Mode.</strong> Lists each system with its default emulator and supported extensions, and whether its folder was found. Press <strong>A</strong> to edit the folder names for a system (comma separated).</li>
 <li><strong>Configured Emulators.</strong> Each emulator shows <strong>INSTALLED</strong> or <strong>MISSING</strong>. On Windows, Linux and macOS, press <strong>A</strong> on an emulator to see which program Aion will launch. <strong>Choose program…</strong> lets you pick the emulator's executable (on macOS, its <code>.app</code>), <strong>Use automatic detection</strong> goes back to searching, and <strong>Download page</strong> opens the emulator's site. The picker is the system file dialog, so it needs a mouse or keyboard.</li>
+<li><strong>Data Packs</strong> (Android). Turn on your own system and emulator definitions from the <code>aion_packs</code> folder in your ROM root. <strong>A</strong> turns a pack on or off, showing what it adds or replaces first; <strong>X</strong> re-reads the folder. See <a href="#configuration-data-packs">data packs</a>.</li>
 <li><strong>Tools.</strong> Links to the scraper, controller mapper, core and BIOS manager, achievements, collections, appearance and cloud save sync.</li>
 </ul>
 <h4 id="user-guide-multi-disc-games">Multi-disc games</h4>
@@ -243,7 +244,7 @@ flutter build apk      # or produce an APK to sideload
 </ol>
 <p>Built-in folders: RetroArch (<code>/storage/emulated/0/RetroArch/saves</code>), PPSSPP (<code>/storage/emulated/0/PSP/SAVEDATA</code>) and Dolphin (<code>/storage/emulated/0/dolphin-emu/GC</code>). Only upload (push) is implemented; restoring is manual. The WebDAV password is stored unencrypted in the local database.</p>
 <h3 id="user-guide-controller--hotkey-mapper">Controller &amp; Hotkey Mapper</h3>
-<p>Shows a live input tester, the current hotkeys, the analog deadzone and the face button layout (Xbox or Nintendo). See <a href="#controls">Controls</a>.</p>
+<p>Shows a live input tester, the current hotkeys and the face button layout (Xbox or Nintendo). See <a href="#controls">Controls</a>.</p>
 <h3 id="user-guide-scoped-storage-saf-manager">Scoped Storage (SAF) Manager</h3>
 <p>For storage that "All files access" cannot reach, such as some SD cards, grant a folder through Android's Storage Access Framework. Aion keeps the permission and lists the ROMs it finds with their <code>content://</code> URIs. Scanning SAF folders into the main library is not complete yet.</p>
 <h3 id="user-guide-android-apps">Android Apps</h3>
@@ -255,7 +256,7 @@ flutter build apk      # or produce an APK to sideload
 <h2 id="controls-top">Controls</h2>
 <p>Aion is designed for a gamepad. Every screen shows its button hints along the bottom, and those hints are the authority if this page ever lags behind.</p>
 <h3 id="controls-button-map">Button map</h3>
-<p>Aion uses Android's standard gamepad key codes: A, B, X, Y, L1, R1, SELECT and START. Left stick moves focus, with a configurable deadzone.</p>
+<p>Aion uses Android's standard gamepad key codes: A, B, X, Y, L1, R1, SELECT and START. Android turns the left stick into D-pad presses, so it moves focus too.</p>
 <h4 id="controls-library">Library</h4>
 <table>
 <thead>
@@ -321,8 +322,6 @@ flutter build apk      # or produce an APK to sideload
 <p>Some screens add their own actions, for example <strong>A Verify MD5</strong> and <strong>X Scan BIOS Folder</strong> in the Core &amp; BIOS Manager, or <strong>Y Sync Profile</strong> in Achievements.</p>
 <h3 id="controls-face-button-layout">Face button layout</h3>
 <p>By default <strong>A</strong> confirms and <strong>B</strong> goes back (Xbox style). If your controller uses the Nintendo layout, enable the swap in the <strong>Controller &amp; Hotkey Mapper</strong>; the on-screen hints follow.</p>
-<h3 id="controls-analog-stick-deadzone">Analog stick deadzone</h3>
-<p>The default deadzone is 55%. In the Controller &amp; Hotkey Mapper, press <strong>A</strong> on <em>Analog Deadzone</em> to cycle it between 35% and 75%. Lower values react to smaller movements; raise it if your stick drifts.</p>
 <h3 id="controls-input-tester">Input tester</h3>
 <p>The Controller &amp; Hotkey Mapper shows the last button pressed, which helps when a pad reports unexpected codes.</p>
 <h3 id="controls-touch-and-keyboard">Touch and keyboard</h3>
@@ -330,7 +329,7 @@ flutter build apk      # or produce an APK to sideload
 </article>
 <article class="doc" id="configuration">
 <h2 id="configuration-top">Configuration</h2>
-<p>Aion ships with two JSON files in <code>assets/config/</code>. Editing them adds systems or emulators without any Dart code. They are bundled into the app, so rebuild after changing them.</p>
+<p>Aion ships with two JSON files in <code>assets/config/</code>. Editing them adds systems or emulators without any Dart code. They are bundled into the app, so rebuild after changing them. To add your own on a device without rebuilding, use a <a href="#configuration-data-packs">data pack</a>.</p>
 <h3 id="configuration-systems">Systems</h3>
 <p><code>assets/config/systems.json</code> is a list of systems. Aion ships 52, from NES to Switch.</p>
 <pre><code class="language-json">{
@@ -509,6 +508,45 @@ flutter build apk      # or produce an APK to sideload
 </ol>
 <h4 id="configuration-bundled-emulators">Bundled emulators</h4>
 <p>NetherSX2/AetherSX2, Dolphin (GameCube and Wii), PPSSPP, DuckStation, melonDS, Azahar (3DS), Eden (Switch), Vita3K, Yaba Sanshiro 2, Flycast and RetroArch with many cores: mGBA, gpSP, Nestopia, FCEUmm, Snes9x, bsnes, Mupen64Plus-Next, Gambatte, Genesis Plus GX, PicoDrive, PCSX ReARMed, Beetle PCE, Beetle VB, FBNeo, NeoCD, Stella, Handy, Opera, blueMSX, VICE, PUAE, DOSBox Pure, ScummVM and more. Intent details for some profiles are best-effort and may need adjusting for your emulator version.</p>
+<h3 id="configuration-data-packs">Data packs</h3>
+<p>On Android you can add systems and emulator profiles without rebuilding Aion. Put <code>.json</code> files in an <code>aion_packs</code> folder inside your ROM root, then open <strong>Settings → Data Packs</strong> and turn each one on.</p>
+<p>This example adds a system and the emulator that runs it. The package name is a placeholder; use the one of a real app.</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;My homebrew console&quot;,
+  &quot;systems&quot;: [
+    {
+      &quot;id&quot;: &quot;homebrew&quot;,
+      &quot;name&quot;: &quot;Homebrew Console&quot;,
+      &quot;shortName&quot;: &quot;HB&quot;,
+      &quot;folderNames&quot;: [&quot;homebrew&quot;],
+      &quot;accentColor&quot;: &quot;#22C55E&quot;,
+      &quot;supportedExtensions&quot;: [&quot;.hb&quot;],
+      &quot;defaultEmulatorId&quot;: &quot;homebrew_emu&quot;
+    }
+  ],
+  &quot;emulators&quot;: [
+    {
+      &quot;id&quot;: &quot;homebrew_emu&quot;,
+      &quot;displayName&quot;: &quot;Homebrew Emulator&quot;,
+      &quot;systemIds&quot;: [&quot;homebrew&quot;],
+      &quot;packageName&quot;: &quot;com.example.emulator&quot;,
+      &quot;intentAction&quot;: &quot;android.intent.action.VIEW&quot;,
+      &quot;useDataUri&quot;: true
+    }
+  ]
+}
+</code></pre>
+<p>Both lists are optional, and the fields are the ones described under <a href="#configuration-systems">Systems</a> and <a href="#configuration-emulator-profiles">Emulator profiles</a>. Packs have these rules:</p>
+<ul>
+<li>A pack can <strong>add</strong> systems, but not change or remove bundled ones. Its <code>id</code> and folder names must be unused.</li>
+<li>An emulator with the <code>id</code> of an existing profile <strong>replaces</strong> it; any other <code>id</code> adds one.</li>
+<li><code>intentAction</code> must be <code>android.intent.action.MAIN</code> or <code>android.intent.action.VIEW</code>, and <code>downloadUrl</code> must start with <code>https://</code>.</li>
+<li>Ids use lower-case letters, digits and <code>_</code>. Files are limited to 256 KB.</li>
+<li>A file with a mistake is listed as <strong>INVALID</strong> with the reason, and none of it is used.</li>
+<li>Packs apply in file name order. If two replace the same emulator, the later one wins.</li>
+</ul>
+<p>A pack decides which apps receive your game files, so turn on only packs you trust. A pack is off until you turn it on, and turns off again when its file changes. Press <strong>X</strong> on the Data Packs screen to re-read the folder.</p>
+<p>After turning on a pack that adds a system, rescan your library. If you turn it off, its games stay in <strong>All Games</strong> (they keep their favorites and play counts) but cannot be launched until it is back on.</p>
 <h3 id="configuration-settings">Settings</h3>
 <p>User settings are stored in the local database as key/value pairs and edited through the app.</p>
 <table>
@@ -567,6 +605,10 @@ flutter build apk      # or produce an APK to sideload
 <td><code>saf_tree_uri</code></td>
 <td>Folder granted through SAF</td>
 </tr>
+<tr>
+<td><code>data_pack_&lt;file name&gt;</code></td>
+<td>Hash of a data pack that is turned on</td>
+</tr>
 </tbody>
 </table>
 <p>API keys and passwords are stored as plain text in the app's private database. Do not reuse important passwords here; use an app-specific password for WebDAV.</p>
@@ -576,6 +618,7 @@ flutter build apk      # or produce an APK to sideload
 ├── &lt;system&gt;/media/covers/&lt;rom name&gt;.jpg    scraped covers
 ├── &lt;system&gt;/media/videos/&lt;rom name&gt;.mp4    video snaps (yours)
 ├── &lt;system&gt;/&lt;Game&gt;.m3u                     generated multi-disc playlists
+├── aion_packs/*.json                       your data packs
 └── .aion/metadata.json                     year, developer, synopsis, keyed by relative path
 </code></pre>
 <p><strong>In the app's private storage</strong> (removed on uninstall):</p>
@@ -655,7 +698,7 @@ flutter build apk      # or produce an APK to sideload
 <h4 id="development-database">Database</h4>
 <p>Schema version 2. Tables: <code>Games</code> (path is unique; includes favorite, play count, last played, emulator override), <code>AppSettings</code> (key/value), <code>Collections</code> and <code>CollectionGames</code> (cascade deletes). On rescan, existing rows keep their favorites and play counts; only title, system and cover are updated, and rows for missing files are removed.</p>
 <h4 id="development-navigation-and-input">Navigation and input</h4>
-<p>The library is the root screen and everything else is pushed on the navigator, with <strong>B</strong> popping. Focus is handled with <code>GamepadFocusCard</code>; <code>AnalogStickNavigator</code> turns the left stick into directional focus moves; <code>ControllerLegendBar</code> renders the bottom hints and also binds the buttons, so hints and behavior stay in sync.</p>
+<p>The library is the root screen and everything else is pushed on the navigator, with <strong>B</strong> popping. Focus is handled with <code>GamepadFocusCard</code>; Android turns the left stick into D-pad presses, so it needs no code of its own; <code>ControllerLegendBar</code> renders the bottom hints and also binds the buttons, so hints and behavior stay in sync.</p>
 <h3 id="development-build-and-run">Build and run</h3>
 <pre><code class="language-sh">flutter pub get
 flutter run
@@ -731,7 +774,7 @@ flutter test --update-goldens            # refresh screenshots after intended UI
 <h3 id="troubleshooting-controller-buttons-are-swapped-or-wrong">Controller buttons are swapped or wrong</h3>
 <p>Open the <strong>Controller &amp; Hotkey Mapper</strong> and switch the face button layout. Use the input tester to see what your pad reports. Pairing is done in Android's Bluetooth settings (available from the system menu).</p>
 <h3 id="troubleshooting-the-stick-drifts-or-is-too-sensitive">The stick drifts or is too sensitive</h3>
-<p>Change the <strong>Analog Deadzone</strong> in the Controller &amp; Hotkey Mapper (35% to 75%).</p>
+<p>Aion has no deadzone setting of its own. Calibrate the stick in your handheld's system settings, if it offers that.</p>
 <h3 id="troubleshooting-faq">FAQ</h3>
 <p><strong>Does Aion include games or BIOS files?</strong>
 No. Bring your own legally obtained files.</p>

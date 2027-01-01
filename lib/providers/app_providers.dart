@@ -22,19 +22,12 @@ import '../services/data_pack_service.dart';
 import '../services/saf_storage_service.dart';
 
 class ControllerConfig {
-  final double analogDeadzone;
   final bool swapAcceptBack; // Nintendo B/A vs Xbox A/B layout
 
-  const ControllerConfig({
-    this.analogDeadzone = 0.55,
-    this.swapAcceptBack = false,
-  });
+  const ControllerConfig({this.swapAcceptBack = false});
 
-  ControllerConfig copyWith({double? analogDeadzone, bool? swapAcceptBack}) =>
-      ControllerConfig(
-        analogDeadzone: analogDeadzone ?? this.analogDeadzone,
-        swapAcceptBack: swapAcceptBack ?? this.swapAcceptBack,
-      );
+  ControllerConfig copyWith({bool? swapAcceptBack}) =>
+      ControllerConfig(swapAcceptBack: swapAcceptBack ?? this.swapAcceptBack);
 }
 
 class AppearanceState {

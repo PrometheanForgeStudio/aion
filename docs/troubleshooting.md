@@ -46,7 +46,7 @@ Open the **Controller & Hotkey Mapper** and switch the face button layout. Use t
 
 ## The stick drifts or is too sensitive
 
-Change the **Analog Deadzone** in the Controller & Hotkey Mapper (35% to 75%).
+Aion has no deadzone setting of its own. Calibrate the stick in your handheld's system settings, if it offers that.
 
 ## FAQ
 

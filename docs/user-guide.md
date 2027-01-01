@@ -126,7 +126,7 @@ Built-in folders: RetroArch (`/storage/emulated/0/RetroArch/saves`), PPSSPP (`/s
 
 ## Controller & Hotkey Mapper
 
-Shows a live input tester, the current hotkeys, the analog deadzone and the face button layout (Xbox or Nintendo). See [Controls](controls.md).
+Shows a live input tester, the current hotkeys and the face button layout (Xbox or Nintendo). See [Controls](controls.md).
 
 ## Scoped Storage (SAF) Manager
 
