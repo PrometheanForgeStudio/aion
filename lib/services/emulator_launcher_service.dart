@@ -11,6 +11,8 @@ import '../models/config_models.dart';
 import '../platform/emulator_launcher.dart';
 import '../platform/launch_spec.dart';
 import 'archive_extraction_service.dart';
+import 'content_uri.dart';
+import 'rom_stager.dart';
 
 class AndroidEmulatorLauncherService implements EmulatorLauncher {
   final _archives = ArchiveExtractionService();
@@ -65,10 +67,6 @@ class AndroidEmulatorLauncherService implements EmulatorLauncher {
   bool _isRetroArch(AndroidLaunchSpec spec) =>
       spec.packageName.startsWith('com.retroarch');
 
-  /// Largest ROM copied into RetroArch's folder; bigger files (disc images)
-  /// are passed by their original path instead of being duplicated.
-  static const _maxStagedBytes = 256 * 1024 * 1024;
-
   /// RetroArch from Google Play uses scoped storage and requests no storage
   /// permission, so it cannot open ROMs outside its own folders (it shows a
   /// black screen). Aion has "All files access", so it copies the ROM into
@@ -89,24 +87,7 @@ class AndroidEmulatorLauncherService implements EmulatorLauncher {
         'aion_roms',
       ]),
     );
-    if (path.startsWith(stageDir.path)) return path;
-    final source = File(path);
-    if (!await source.exists()) return path;
-    final size = await source.length();
-    if (size > _maxStagedBytes) return path;
-
-    final target = File(p.join(stageDir.path, p.basename(path)));
-    if (await stageDir.exists()) {
-      await for (final e in stageDir.list()) {
-        if (e.path != target.path) await e.delete(recursive: true);
-      }
-    } else {
-      await stageDir.create(recursive: true);
-    }
-    if (!await target.exists() || await target.length() != size) {
-      await source.copy(target.path);
-    }
-    return target.path;
+    return const RomStager().stage(path, stageDir);
   }
 
   /// Direct download of the RetroArch build from retroarch.com. Unlike the
@@ -142,9 +123,21 @@ class AndroidEmulatorLauncherService implements EmulatorLauncher {
             ? (entry.value as String).replaceAll('{file.path}', path)
             : entry.value,
     };
-    final data = spec.useDataUri
-        ? (path.startsWith('content://') ? path : Uri.file(path).toString())
-        : null;
+    String? data;
+    if (spec.useDataUri) {
+      data = path.startsWith('content://')
+          ? path
+          : contentUriFor(
+              path,
+              cacheDir: (await getApplicationCacheDirectory()).path,
+            );
+      if (data == null) {
+        throw StateError(
+          '${emulator.displayName} can only open games on internal storage '
+          'or an SD card.',
+        );
+      }
+    }
 
     final intent = AndroidIntent(
       action: spec.intentAction,
@@ -154,6 +147,7 @@ class AndroidEmulatorLauncherService implements EmulatorLauncher {
       arguments: extras.isEmpty ? null : extras,
       flags: [
         Flag.FLAG_ACTIVITY_NEW_TASK,
+        if (data != null) Flag.FLAG_GRANT_READ_URI_PERMISSION,
         // RetroArch shows a black screen if an old RetroActivity instance is
         // reused; the documented launch uses a fresh task (`am start` with
         // --activity-clear-task --activity-clear-top).

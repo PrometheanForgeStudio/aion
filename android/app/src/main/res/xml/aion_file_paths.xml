@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Folders Aion may share, one game at a time, with the emulator it launches.
+     lib/services/content_uri.dart builds links with these names. -->
+<paths>
+    <!-- Internal storage and SD cards. -->
+    <root-path name="storage" path="storage/" />
+    <!-- Games extracted from .zip files. -->
+    <cache-path name="extracted" path="extracted/" />
+</paths>

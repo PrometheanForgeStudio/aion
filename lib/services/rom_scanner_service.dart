@@ -30,6 +30,56 @@ class RomScannerService {
     caseSensitive: false,
   );
 
+  static final RegExp _regionRegex = RegExp(
+    r'\((USA|Europe|Japan|World|Asia|Korea|Brazil|Australia|France|Germany|Spain|Italy)\b[^)]*\)',
+    caseSensitive: false,
+  );
+
+  /// Which file stands for a disc when it has several (`.cue` + `.bin`).
+  static int _discRank(File f) => switch (p.extension(f.path).toLowerCase()) {
+    '.cue' || '.gdi' || '.ccd' => 0,
+    '.bin' || '.img' || '.raw' || '.sub' => 2,
+    _ => 1,
+  };
+
+  /// One playlist per title and region, as (name, discs in order). The USA
+  /// (else first) release keeps the plain title, so its entry stays the same
+  /// when another region is added.
+  static List<(String, List<File>)> _playlists(
+    Map<String, List<(int, File)>> byTitle,
+  ) {
+    final out = <(String, List<File>)>[];
+    for (final MapEntry(key: title, value: files) in byTitle.entries) {
+      final byRegion = <String, Map<int, File>>{};
+      for (final (number, file) in files..sort(_byRankThenPath)) {
+        final region =
+            _regionRegex.firstMatch(p.basename(file.path))?.group(1) ?? '';
+        byRegion
+            .putIfAbsent(region.toLowerCase(), () => {})
+            .putIfAbsent(number, () => file);
+      }
+      final regions = byRegion.keys.toList()
+        ..sort((a, b) {
+          if (a == 'usa' || b == 'usa') return a == 'usa' ? -1 : 1;
+          return a.compareTo(b);
+        });
+      for (final (i, region) in regions.indexed) {
+        final discs = byRegion[region]!;
+        final name = i == 0 ? title : '$title (${region.toUpperCase()})';
+        out.add((
+          name,
+          [for (final n in discs.keys.toList()..sort()) discs[n]!],
+        ));
+      }
+    }
+    return out;
+  }
+
+  static int _byRankThenPath((int, File) a, (int, File) b) {
+    final rank = _discRank(a.$2).compareTo(_discRank(b.$2));
+    return rank != 0 ? rank : a.$2.path.compareTo(b.$2.path);
+  }
+
   Future<bool> requestStoragePermissions() async {
     if (!Platform.isAndroid) return true;
     if (await Permission.manageExternalStorage.isGranted) return true;
@@ -111,15 +161,14 @@ class RomScannerService {
           continue;
         }
 
-        for (final entry in multiDiscGroups.entries) {
-          final discs = entry.value..sort((a, b) => a.$1.compareTo(b.$1));
+        for (final (name, discs) in _playlists(multiDiscGroups)) {
           if (discs.length == 1) {
-            singleDiscFiles.add(discs.first.$2);
+            singleDiscFiles.add(discs.first);
             continue;
           }
-          final m3uFile = File(p.join(sysDir.path, '${entry.key}.m3u'));
+          final m3uFile = File(p.join(sysDir.path, '$name.m3u'));
           final lines = discs
-              .map((d) => p.relative(d.$2.path, from: sysDir.path))
+              .map((d) => p.relative(d.path, from: sysDir.path))
               .join('\n');
           try {
             await m3uFile.writeAsString('$lines\n');
@@ -130,10 +179,10 @@ class RomScannerService {
           // The scraper names covers after the playlist; ES-style art uses
           // the first disc's name.
           final coverPath =
-              await _findLocalCoverArt(sysDir.path, entry.key) ??
+              await _findLocalCoverArt(sysDir.path, name) ??
               await _findLocalCoverArt(
                 sysDir.path,
-                p.basenameWithoutExtension(discs.first.$2.path),
+                p.basenameWithoutExtension(discs.first.path),
               );
           validPaths.add(m3uFile.path);
           systemCount++;
@@ -141,7 +190,7 @@ class RomScannerService {
           entriesToUpsert.add(
             GamesCompanion(
               systemId: Value(system.id),
-              title: Value(entry.key),
+              title: Value(sanitizeTitle('$name.m3u')),
               filePath: Value(m3uFile.path),
               coverPath: Value(coverPath),
             ),
