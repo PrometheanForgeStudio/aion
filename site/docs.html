@@ -164,6 +164,7 @@ flutter build apk      # or produce an APK to sideload
 <h4 id="user-guide-multi-disc-games">Multi-disc games</h4>
 <p>If a folder has files like <code>Game (Disc 1).chd</code> and <code>Game (Disc 2).chd</code>, Aion writes <code>Game.m3u</code> listing them in disc order, and shows only the playlist. It recognizes <code>Disc</code>, <code>Disk</code> and <code>CD</code> followed by a number, optionally with <code>of N</code>, in parentheses or brackets. A game with only one disc is left alone.</p>
 <p>When a disc has a cue sheet and track files, the playlist lists the cue sheet. Each region gets its own playlist: the first keeps the plain name (the USA release, unless a playlist already exists for another) and the others add the region, such as <code>Game (JAPAN).m3u</code>. Other copies of a disc, such as another language or revision, are listed on their own.</p>
+<p>Emulators that receive a game as a link (such as DuckStation, Flycast and Yaba Sanshiro) are given access to that one file. A <code>.cue</code> or <code>.m3u</code> may only open there if the emulator itself has access to your storage.</p>
 <h3 id="user-guide-artwork--metadata-scraper">Artwork &amp; Metadata Scraper</h3>
 <p>Fetches covers, year, developer and synopsis.</p>
 <ol>

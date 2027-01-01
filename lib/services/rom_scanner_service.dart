@@ -8,6 +8,7 @@ import '../database/app_database.dart';
 import '../models/config_models.dart';
 import 'disc_sets.dart';
 import 'library_media_service.dart';
+import 'rom_stager.dart';
 
 class ScanReport {
   final int totalFound;
@@ -131,12 +132,21 @@ class RomScannerService {
           // With a folder unread, some discs may be missing from the list:
           // leave an existing playlist as it is.
           if (partial && existed) {
+            // Keep every entry these discs have, listed on their own or not.
             validPaths.add(titleList.path);
+            validPaths.addAll(files.map((d) => d.$2.path));
             continue;
           }
+          // The data files that a cue sheet of this title already stands for.
+          final covered = <String>{
+            for (final (_, f) in files)
+              if (DiscSets.isDescriptor(f))
+                for (final data in await RomStager.filesOf(f.path)) data.path,
+          };
           final sets = DiscSets.plan(
             title,
             files,
+            covered: covered,
             previousFirst: existed ? await _firstDisc(titleList) : null,
           );
           singleDiscFiles.addAll(sets.singles);

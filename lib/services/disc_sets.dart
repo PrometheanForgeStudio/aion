@@ -30,21 +30,28 @@ class DiscSets {
     _ => 1,
   };
 
-  /// [files] are (disc number, file). [previousFirst] is the first disc of the
+  static bool isDescriptor(File f) => _rank(f) == 0;
+
+  /// [files] are (disc number, file). [covered] are the files that the cue
+  /// sheets among them name. [previousFirst] is the first disc of the
   /// `<title>.m3u` already on disk: its release keeps that name, so the
   /// entry's favorite and play count stay with the same game.
   factory DiscSets.plan(
     String title,
     List<(int, File)> files, {
+    Set<String> covered = const {},
     String? previousFirst,
   }) {
     String regionOf(File f) =>
         _region.firstMatch(p.basename(f.path))?.group(1)?.toLowerCase() ?? '';
 
-    final described = {
-      for (final (number, f) in files)
-        if (_rank(f) == 0) (number, regionOf(f)),
+    // A data file belongs to a cue sheet that names it or shares its name.
+    final stems = {
+      for (final (_, f) in files)
+        if (isDescriptor(f)) p.withoutExtension(f.path),
     };
+    bool hasDescriptor(File f) =>
+        covered.contains(f.path) || stems.contains(p.withoutExtension(f.path));
     final sorted = [...files]
       ..sort((a, b) {
         final rank = _rank(a.$2).compareTo(_rank(b.$2));
@@ -56,7 +63,7 @@ class DiscSets {
     for (final (number, f) in sorted) {
       final region = regionOf(f);
       // The data of a disc that a cue sheet already stands for.
-      if (_rank(f) == 2 && described.contains((number, region))) continue;
+      if (_rank(f) == 2 && hasDescriptor(f)) continue;
       final discs = releases.putIfAbsent(region, () => {});
       if (discs.containsKey(number)) {
         singles.add(f); // Another language or revision of this disc.

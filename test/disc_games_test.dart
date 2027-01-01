@@ -128,6 +128,37 @@ void main() {
     });
   });
 
+  test('a partial rescan keeps the entries beside an old playlist', () async {
+    final db = AppDatabase.forExecutor(NativeDatabase.memory());
+    addTearDown(db.close);
+    Future<void> rescan() => RomScannerService().scanDirectory(
+      rootRomDirectory: root.path,
+      systems: const [_psx],
+      database: db,
+    );
+    write('psx/G (Japan) (Disc 1).chd');
+    write('psx/G (USA) (Disc 1).chd');
+    write('psx/G.m3u', 'G (Japan) (Disc 1).chd\nG (USA) (Disc 1).chd\n');
+    await rescan();
+    final locked = Directory('${root.path}/psx/locked')..createSync();
+
+    Process.runSync('chmod', ['000', locked.path]);
+    await rescan();
+    Process.runSync('chmod', ['755', locked.path]);
+
+    expect(await db.select(db.games).get(), hasLength(2));
+  }, testOn: 'posix');
+
+  test('a track file with no cue sheet of its own stays listed', () async {
+    write('psx/H (Disc 1).cue', 'FILE "H (Disc 1).bin" BINARY');
+    write('psx/H (Disc 1).bin');
+    write('psx/H (Disc 1) (Rev 1).bin');
+    expect((await scan()).map((g) => g.filePath.split('/').last).toSet(), {
+      'H (Disc 1).cue',
+      'H (Disc 1) (Rev 1).bin',
+    });
+  });
+
   test('no disc file disappears', () async {
     for (final language in ['Fr', 'De']) {
       write('psx/G (Europe) ($language) (Disc 1).chd');
