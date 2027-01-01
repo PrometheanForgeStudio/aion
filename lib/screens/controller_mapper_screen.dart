@@ -133,27 +133,10 @@ class _ControllerMapperScreenState
                   children: [
                     const SectionLabel('Hotkeys & Inputs'),
                     tile(
-                      'Analog Deadzone',
-                      'Press A to cycle sensitivity threshold',
-                      '${(config.analogDeadzone * 100).round()}%',
-                      autofocus: true,
-                      icon: Icons.tune,
-                      onTap: () {
-                        final next = config.analogDeadzone >= 0.75
-                            ? 0.35
-                            : double.parse(
-                                (config.analogDeadzone + 0.10).toStringAsFixed(
-                                  2,
-                                ),
-                              );
-                        ref.read(controllerConfigProvider.notifier).state =
-                            config.copyWith(analogDeadzone: next);
-                      },
-                    ),
-                    tile(
                       'Face Button Layout',
                       'Toggle Xbox (A/B) and Nintendo (B/A) confirm style',
                       config.swapAcceptBack ? 'Nintendo (B/A)' : 'Xbox (A/B)',
+                      autofocus: true,
                       icon: Icons.swap_horiz,
                       onTap: () =>
                           ref

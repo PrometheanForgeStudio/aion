@@ -50,7 +50,7 @@ Intent action default `android.intent.action.MAIN`; PPSSPP uses `android.intent.
 `databaseProvider`, `launcherServiceProvider`, `scannerServiceProvider`, `scraperServiceProvider`,
 `systemsConfigProvider`, `emulatorsConfigProvider`, `emulatorInstallStatusProvider` (Map<emuId,bool>),
 `allGamesStreamProvider`, `selectedSystemFilterProvider` (`null`=All, `'__favorites__'`, `'__recent__'`, `'__unplayed__'`, else system id),
-`searchQueryProvider`, `controllerConfigProvider` (`ControllerConfig{analogDeadzone=0.55, swapAcceptBack=false}`),
+`searchQueryProvider`, `controllerConfigProvider` (`ControllerConfig{swapAcceptBack=false}`),
 `filteredGamesProvider`, `rootRomPathProvider`, `onboardingCompleteProvider`.
 Screen-local: `appearanceProvider` (`AppearanceState{gridColumns=5, oledPureBlack, showPlatformBadges, accentColor=0xFF38BDF8}`),
 `saveSyncServiceProvider`.

@@ -46,7 +46,7 @@ Schema version 2. Tables: `Games` (path is unique; includes favorite, play count
 
 ### Navigation and input
 
-The library is the root screen and everything else is pushed on the navigator, with **B** popping. Focus is handled with `GamepadFocusCard`; `AnalogStickNavigator` turns the left stick into directional focus moves; `ControllerLegendBar` renders the bottom hints and also binds the buttons, so hints and behavior stay in sync.
+The library is the root screen and everything else is pushed on the navigator, with **B** popping. Focus is handled with `GamepadFocusCard`; Android turns the left stick into D-pad presses, so it needs no code of its own; `ControllerLegendBar` renders the bottom hints and also binds the buttons, so hints and behavior stay in sync.
 
 ## Build and run
 

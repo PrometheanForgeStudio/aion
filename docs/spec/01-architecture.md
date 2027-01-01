@@ -6,7 +6,7 @@
 - Persistence: `drift` + `drift_flutter` (SQLite). Codegen via `build_runner` / `drift_dev` → `app_database.g.dart`.
 - Android integration only through Dart plugins: `android_intent_plus` (launch emulators, open settings),
   `installed_apps` (installed check + Android Apps tab), `file_picker`, `permission_handler`,
-  `gamepads` (declared in source, unused — optional), `saf_util`/`saf_stream` (scoped storage),
+  `saf_util`/`saf_stream` (scoped storage),
   `archive` (zip + extraction), `crypto` (MD5), `http`, `path`, `path_provider`.
 - Later (not in the 14 core screens): `audioplayers`, `video_player`.
 

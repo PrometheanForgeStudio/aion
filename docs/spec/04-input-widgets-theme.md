@@ -11,10 +11,6 @@ Clock / battery / wifi in headers are decorative in the mockups (optional live d
 Props: `child`, `onActivate`, `autofocus`, `accentColor`, `borderRadius`. Wraps `Focus` + `Shortcuts/Actions`:
 Enter / Select / `gameButtonA` activate. Animated border/glow when focused. `onActivate == null` → disabled.
 
-## AnalogStickNavigator
-Wraps child, listens to the gamepad axes (via `gamepads` package or key events), converts left stick beyond
-`ControllerConfig.analogDeadzone` into directional focus traversal (`FocusScope.of(ctx).focusInDirection`), with repeat delay.
-
 ## ControllerLegendBar
 Bottom bar: `prompts: List<LegendPrompt{buttonLabel, actionLabel, badgeColor?}>`. Badge is a circle (A green, B red, X blue, Y yellow)
 or pill for L1/R1/START. Text e.g. "A Confirm", "B Back".

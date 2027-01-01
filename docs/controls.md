@@ -4,7 +4,7 @@ Aion is designed for a gamepad. Every screen shows its button hints along the bo
 
 ## Button map
 
-Aion uses Android's standard gamepad key codes: A, B, X, Y, L1, R1, SELECT and START. Left stick moves focus, with a configurable deadzone.
+Aion uses Android's standard gamepad key codes: A, B, X, Y, L1, R1, SELECT and START. Android turns the left stick into D-pad presses, so it moves focus too.
 
 ### Library
 
@@ -31,10 +31,6 @@ Some screens add their own actions, for example **A Verify MD5** and **X Scan BI
 ## Face button layout
 
 By default **A** confirms and **B** goes back (Xbox style). If your controller uses the Nintendo layout, enable the swap in the **Controller & Hotkey Mapper**; the on-screen hints follow.
-
-## Analog stick deadzone
-
-The default deadzone is 55%. In the Controller & Hotkey Mapper, press **A** on *Analog Deadzone* to cycle it between 35% and 75%. Lower values react to smaller movements; raise it if your stick drifts.
 
 ## Input tester
 

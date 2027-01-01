@@ -42,8 +42,7 @@ Source code only implements: scrape all games with `coverPath == null`, start/st
 ## 6. Controller & Hotkey Mapper — `controller_mapper_screen.dart`
 Mockup: ![](images/controller-mapper.jpg)
 Left: handheld illustration with labelled buttons (L1,R1,A,B,D-pad,sticks) / live input tester showing last pressed key.
-Right: *Hotkeys & Inputs* list: Cycle System (L1/R1), Quick Options (Y), Power Menu (SELECT), Analog Deadzone (55%, A cycles 35–75%),
-Face button layout (Xbox A/B vs Nintendo B/A). Legend `A Rebind · Y Reset Defaults · B Back`. State: `controllerConfigProvider`.
+Right: *Hotkeys & Inputs* list: Cycle System (L1/R1), Quick Options (Y), Power Menu (SELECT), Face button layout (Xbox A/B vs Nintendo B/A). Legend `A Rebind · Y Reset Defaults · B Back`. State: `controllerConfigProvider`.
 
 ## 7. System Menu overlay — `widgets/system_menu_overlay.dart`
 Mockup: ![](images/system-menu.jpg). See 04.
