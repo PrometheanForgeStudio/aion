@@ -61,7 +61,7 @@ Rules:
 
 ## Store libraries (Steam, Epic, GOG)
 
-`LibrarySyncService` (`lib/library/library_sync_service.dart`) runs each supported `LibrarySource` and reconciles the `Games` table, like Playnite's library plugins. It runs when the library screen opens.
+`LibrarySyncService` (`lib/library/library_sync_service.dart`) runs each supported `LibrarySource` and reconciles the `Games` table, like Playnite's library plugins. It runs when the library screen opens and on Rescan in Settings.
 
 | Source | Platforms | Detection (local files only, no login) | Launch |
 | --- | --- | --- | --- |
@@ -69,7 +69,13 @@ Rules:
 | `EpicSource` | Windows, macOS | `Data/Manifests/*.item` | `com.epicgames.launcher://apps/<name>?action=launch&silent=true` |
 | `GogSource` | Windows | registry `GOG.com\Games` | the game's own executable |
 | `ItchSource` | Windows, Linux, macOS | itch app's `butler.db` (SQLite, read from a temporary copy) | `itch://install?game_id=<id>&launch` |
+| `GameNativeSource` | Android | GameNative's frontend export files in `<ROM root>/gamenative` (`<title>.steam`, `.epic`, `.gog`, `.amazon`, `.ea`, `.ubisoft`, each holding a numeric id) | `app.gamenative.LAUNCH_GAME` intent with `app_id` and `game_source` |
 | `HeroicSource` | Windows, Linux, macOS | Heroic's JSON files: Epic `legendaryConfig/legendary/installed.json`, GOG `gog_store/installed.json`, Amazon `nile_config/nile/installed.json` (+ `library.json` for titles), sideloaded `sideload_apps/library.json` | `heroic://launch?appName=<name>&runner=<runner>` |
+
+GameNative notes:
+- GameNative's own database is private, so the export files are the only source. The format and intent come from GameNative's `FrontendSyncManager` and `IntentLaunchManager`.
+- `.pcgame` (custom games) is ignored: GameNative writes its Steam games into that export.
+- Titles come from the file names, where `_` stands for a character a file name can't hold.
 
 itch and Heroic notes:
 - The itch table and column names come from butler's Go models and community tools, not from a schema specification. `ItchSource` checks the layout first and throws on an unexpected one (so a sync leaves the stored games alone). Optional columns may be missing. Aion never writes to `butler.db`; it opens a copy, including the `-wal` side file.
@@ -81,6 +87,6 @@ Sync rules:
 - Games a source stops reporting are flagged `isInstalled = false`, not deleted, and are hidden from the library. They return intact after a reinstall.
 - A source whose scan throws is left untouched, so a failure never looks like an uninstall.
 - ROM scans only delete `roms` rows.
-- Store games use the tabs `steam`, `epic`, `gog`, `itch`, `heroic` (`storeSystems`), no emulator, and a synthetic `filePath` of `<source>:<externalId>`.
+- Store games use the tabs `steam`, `epic`, `gog`, `itch`, `heroic`, `gamenative` (`storeSystems`), no emulator, and a synthetic `filePath` of `<source>:<externalId>`.
 
-Not implemented: EA app, Ubisoft Connect, Xbox/Microsoft Store, Battle.net, GameNative; owned-but-not-installed games (needs store login); a manual "Sync now" button and per-source enable switches.
+Not implemented: EA app, Ubisoft Connect, Xbox/Microsoft Store, Battle.net; owned-but-not-installed games (needs store login); a manual "Sync now" button and per-source enable switches.
