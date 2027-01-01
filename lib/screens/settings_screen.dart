@@ -62,14 +62,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _scanning = true;
       _status = 'Scanning...';
     });
+    // Read before the long awaits: the user may leave this screen meanwhile.
+    final database = ref.read(databaseProvider);
+    final librarySync = ref.read(librarySyncServiceProvider);
+    final sources = ref.read(librarySourcesProvider);
     final systems = await ref.read(systemsConfigProvider.future);
     final report = await ref
         .read(scannerServiceProvider)
         .scanDirectory(
           rootRomDirectory: root,
           systems: systems,
-          database: ref.read(databaseProvider),
+          database: database,
         );
+    // Store libraries too: a launcher stays open long after the user installs
+    // a game.
+    await librarySync.sync(sources, database);
     if (!mounted) return;
     setState(() {
       _scanning = false;

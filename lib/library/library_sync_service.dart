@@ -4,19 +4,25 @@ import '../database/app_database.dart';
 import 'host_access.dart';
 import 'library_source.dart';
 import 'sources/epic_source.dart';
+import 'sources/gamenative_source.dart';
 import 'sources/gog_source.dart';
 import 'sources/heroic_source.dart';
 import 'sources/itch_source.dart';
 import 'sources/steam_source.dart';
 
 /// Every store source Aion knows about. Unsupported ones (Epic on Linux, GOG
-/// off Windows) are skipped by [LibrarySyncService].
-List<LibrarySource> defaultLibrarySources(HostAccess host) => [
+/// off Windows, GameNative off Android) are
+/// skipped by [LibrarySyncService].
+List<LibrarySource> defaultLibrarySources(
+  HostAccess host, {
+  required Future<String?> Function() romRoot,
+}) => [
   SteamSource(host),
   EpicSource(host),
   GogSource(host),
   ItchSource(host),
   HeroicSource(host),
+  GameNativeSource(host, romRoot: romRoot),
 ];
 
 class SourceSyncResult {

@@ -566,7 +566,10 @@ void main() {
   });
 
   test('itch and Heroic are part of the default sources', () {
-    final ids = defaultLibrarySources(host('linux')).map((s) => s.id);
+    final ids = defaultLibrarySources(
+      host('linux'),
+      romRoot: () async => null,
+    ).map((s) => s.id);
     expect(ids, containsAll(['steam', 'epic', 'gog', 'itch', 'heroic']));
   });
 }

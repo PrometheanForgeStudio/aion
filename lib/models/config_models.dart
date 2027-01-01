@@ -100,6 +100,16 @@ const storeSystems = [
     defaultEmulatorId: '',
     isStore: true,
   ),
+  SystemConfig(
+    id: 'gamenative',
+    name: 'GameNative',
+    shortName: 'GameNative',
+    folderNames: [],
+    accentColor: Color(0xFF34D399),
+    supportedExtensions: [],
+    defaultEmulatorId: '',
+    isStore: true,
+  ),
 ];
 
 class EmulatorProfile {

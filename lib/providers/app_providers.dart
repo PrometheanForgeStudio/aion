@@ -100,7 +100,10 @@ final launcherServiceProvider = Provider<EmulatorLauncher>((ref) {
 });
 final hostAccessProvider = Provider((ref) => HostAccess());
 final librarySourcesProvider = Provider<List<LibrarySource>>(
-  (ref) => defaultLibrarySources(ref.watch(hostAccessProvider)),
+  (ref) => defaultLibrarySources(
+    ref.watch(hostAccessProvider),
+    romRoot: () => ref.read(databaseProvider).getSetting('root_rom_path'),
+  ),
 );
 final librarySyncServiceProvider = Provider((ref) => LibrarySyncService());
 final scannerServiceProvider = Provider((ref) => RomScannerService());

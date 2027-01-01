@@ -132,6 +132,16 @@ Shows a live input tester, the current hotkeys and the face button layout (Xbox 
 
 For storage that "All files access" cannot reach, such as some SD cards, grant a folder through Android's Storage Access Framework. Aion keeps the permission and lists the ROMs it finds with their `content://` URIs. Scanning SAF folders into the main library is not complete yet.
 
+## GameNative games
+
+PC games installed in [GameNative](https://github.com/utkarshdalal/GameNative) show up in their own **GameNative** tab and start from Aion.
+
+1. In your ROM folder, create a folder named `gamenative`.
+2. In GameNative's settings, open the frontend export dialog (the one for launchers such as ES-DE) and pick that folder for each store you use: Steam, Epic, GOG, Amazon, EA, Ubisoft. Leave **Custom games** empty.
+3. In Aion, open **Settings & Library Manager** and choose **Rescan All Configured Systems**.
+
+Rescan again after installing or uninstalling a game. Custom games added to GameNative are not supported.
+
 ## Android Apps
 
 The **Android Apps** tab lists installed launchable apps. **A** launches one and **Y** opens its App Info.
