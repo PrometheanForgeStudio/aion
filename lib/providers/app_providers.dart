@@ -11,6 +11,7 @@ import '../services/audio_service.dart';
 import '../services/config_loader_service.dart';
 import '../library/host_access.dart';
 import '../library/library_source.dart';
+import '../library/sources/gamenative_source.dart';
 import '../library/library_sync_service.dart';
 import '../platform/desktop_emulator_launcher.dart';
 import '../platform/emulator_launcher.dart';
@@ -103,6 +104,9 @@ final librarySourcesProvider = Provider<List<LibrarySource>>(
   (ref) => defaultLibrarySources(
     ref.watch(hostAccessProvider),
     romRoot: () => ref.read(databaseProvider).getSetting('root_rom_path'),
+    gameNativeCustomFolder: () => ref
+        .read(databaseProvider)
+        .getSetting(GameNativeSource.customFolderSettingKey),
   ),
 );
 final librarySyncServiceProvider = Provider((ref) => LibrarySyncService());

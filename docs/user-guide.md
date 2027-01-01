@@ -137,10 +137,19 @@ For storage that "All files access" cannot reach, such as some SD cards, grant a
 PC games installed in [GameNative](https://github.com/utkarshdalal/GameNative) show up in their own **GameNative** tab and start from Aion.
 
 1. In your ROM folder, create a folder named `gamenative`.
-2. In GameNative's settings, open the frontend export dialog (the one for launchers such as ES-DE) and pick that folder for each store you use: Steam, Epic, GOG, Amazon, EA, Ubisoft. Leave **Custom games** empty.
+2. In GameNative's settings, open the frontend export dialog (the one for launchers such as ES-DE) and pick that folder for each store you use: Steam, Epic, GOG, Amazon, EA, Ubisoft. Leave **Custom games** empty (Aion finds those itself).
 3. In Aion, open **Settings & Library Manager** and choose **Rescan All Configured Systems**.
 
-Rescan again after installing or uninstalling a game. Custom games added to GameNative are not supported.
+Rescan again after installing or uninstalling a game.
+
+**Custom games.** On internal storage, keep them in a folder of your own, such as `Games`, not in `GameNative/CustomGames`: when you open a game from there, GameNative moves it into private storage that no other app can read, and it disappears from Aion.
+
+1. In GameNative, add the game's folder as a custom game.
+2. In Aion, choose **GameNative Custom Games Folder** in **Settings & Library Manager** and pick the folder that holds your games.
+
+Custom games in `GameNative/CustomGames` on an SD card stay there and appear without step 2.
+
+**Cover art:** Steam games get it automatically, and a custom game uses `coverv` or `cover` (png, jpg, jpeg or webp) from its folder. For the rest, run **Artwork & Metadata Scraper** with a TheGamesDB API key.
 
 ## Android Apps
 

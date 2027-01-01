@@ -26,6 +26,7 @@ void main() {
     romRoot: () async => root,
     isInstalled: (p) async => installed.contains(p),
     send: (i) async => sent?.add(i),
+    storageRoots: () async => const [],
   );
 
   test('reads the export files of every store', () async {
@@ -67,6 +68,76 @@ void main() {
   test('only runs on Android', () {
     expect(source({}).isSupported, isTrue);
     expect(source({}, platform: 'linux').isSupported, isFalse);
+  });
+
+  group('custom games', () {
+    const shared = '/storage/0000-0000/GameNative/CustomGames';
+
+    GameNativeSource custom(Map<String, String> files, {String? chosen}) =>
+        GameNativeSource(
+          HostAccess(
+            platformKey: 'android',
+            environment: const {},
+            listFiles: (d) async => [
+              for (final f in files.keys)
+                if (f.substring(0, f.lastIndexOf('/')) == d) f,
+            ],
+            listDirs: (d) async => {
+              for (final f in files.keys)
+                if (f.startsWith('$d/') &&
+                    f.substring(d.length + 1).contains('/'))
+                  '$d/${f.substring(d.length + 1).split('/').first}',
+            }.toList(),
+            readText: (f) async => files[f],
+          ),
+          romRoot: () async => null,
+          customFolder: () async => chosen,
+          storageRoots: () async => ['/storage/0000-0000'],
+        );
+
+    test('reads the id file and cover of each game folder', () async {
+      final games = await custom({
+        '$shared/My Game/.gamenative': '{"appId": 11}',
+        '$shared/My Game/Cover.jpg': '',
+        '$shared/My Game/coverv.png': '',
+        '$shared/Old_Game/.gamenative': '12',
+      }).scan();
+
+      expect(games.map((g) => g.externalId), [
+        'CUSTOM_GAME:11',
+        'CUSTOM_GAME:12',
+      ]);
+      expect(games.map((g) => g.title), ['My Game', 'Old_Game']);
+      expect(games.first.coverUrl!.path, endsWith('coverv.png'));
+      expect(games.last.coverUrl, isNull);
+      expect(
+        games.first.launchTarget,
+        'gamenative://run?appid=11&gamesource=CUSTOM_GAME',
+      );
+    });
+
+    test('the chosen folder may be one game or hold several', () async {
+      final files = {
+        '/sd/Games/A/.gamenative': '{"appId": 1}',
+        '/sd/Games/B/.gamenative': '{"appId": 2}',
+      };
+
+      expect((await custom(files, chosen: '/sd/Games').scan()).length, 2);
+      expect(
+        (await custom(files, chosen: '/sd/Games/B').scan()).single.title,
+        'B',
+      );
+    });
+
+    test('skips folders without a usable id', () async {
+      final games = await custom({
+        '$shared/NoId/game.exe': '',
+        '$shared/Bad/.gamenative': '{oops',
+        '$shared/Zero/.gamenative': '{"appId": 0}',
+      }).scan();
+
+      expect(games, isEmpty);
+    });
   });
 
   const entry = SourceEntry(

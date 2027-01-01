@@ -7,6 +7,7 @@ import '../theme/aion_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/config_models.dart';
+import '../library/sources/gamenative_source.dart';
 import '../providers/app_providers.dart';
 import '../services/directory_picker.dart';
 import '../widgets/aion_scaffold.dart';
@@ -49,6 +50,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
     await ref.read(databaseProvider).setSetting('root_rom_path', dir);
     ref.invalidate(rootRomPathProvider);
+    await _rescan();
+  }
+
+  Future<void> _pickGameNativeFolder() async {
+    final pick = await pickDirectoryPath(
+      context,
+      dialogTitle: 'Select GameNative custom games folder',
+    );
+    final dir = pick.path;
+    if (dir == null) {
+      if (pick.error != null) {
+        setState(() => _status = 'Could not open the folder picker.');
+      }
+      return;
+    }
+    await ref
+        .read(databaseProvider)
+        .setSetting(GameNativeSource.customFolderSettingKey, dir);
     await _rescan();
   }
 
@@ -211,6 +230,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       'Emulator Folders',
                       'Where Aion looks for installed emulators',
                       () => go(const EmulatorFoldersScreen()),
+                    ),
+                  if (!desktop)
+                    row(
+                      'GameNative Custom Games Folder',
+                      'The folder that holds your GameNative custom games',
+                      _scanning ? null : _pickGameNativeFolder,
                     ),
                   if (!desktop)
                     row(

@@ -77,9 +77,11 @@ class ScrapeWorker {
   /// Returns [ScrapeResult.completed] = false when stopped early.
   Future<ScrapeResult> run() async {
     final games = await database.watchAllGames().first;
-    // Store games get their art from the store, not from ScreenScraper.
+    // Store games get their art from the store. GameNative only gives it for
+    // Steam games and custom games with a cover file, so scrape the rest.
+    const scraped = {romsSourceId, gameNativeSourceId};
     final targets = games
-        .where((g) => g.coverPath == null && g.sourceId == romsSourceId)
+        .where((g) => g.coverPath == null && scraped.contains(g.sourceId))
         .toList();
 
     final resume = ScrapeProgress.decode(
