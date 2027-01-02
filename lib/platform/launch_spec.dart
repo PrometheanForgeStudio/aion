@@ -4,6 +4,8 @@ sealed class LaunchSpec {
   /// Optional download page shown when the emulator isn't installed.
   final String? downloadUrl;
   const LaunchSpec({this.downloadUrl});
+
+  Map<String, dynamic> toJson() => {if (downloadUrl != null) 'downloadUrl': downloadUrl};
 }
 
 /// Android: an explicit intent, exactly what `EmulatorProfile` holds today.
@@ -22,6 +24,16 @@ class AndroidLaunchSpec extends LaunchSpec {
     this.extras = const {},
     super.downloadUrl,
   });
+
+  @override
+  Map<String, dynamic> toJson() => {
+    ...super.toJson(),
+    'packageName': packageName,
+    'intentAction': intentAction,
+    if (useDataUri) 'useDataUri': useDataUri,
+    if (activity != null) 'activity': activity,
+    if (extras.isNotEmpty) 'extras': extras,
+  };
 
   factory AndroidLaunchSpec.fromJson(Map<String, dynamic> j) =>
       AndroidLaunchSpec(
@@ -59,6 +71,16 @@ class DesktopLaunchSpec extends LaunchSpec {
     this.args = const [],
     super.downloadUrl,
   });
+
+  @override
+  Map<String, dynamic> toJson() => {
+    ...super.toJson(),
+    'executable': executable,
+    if (searchPaths.isNotEmpty) 'searchPaths': searchPaths,
+    if (flatpak != null) 'flatpak': flatpak,
+    if (macApp != null) 'macApp': macApp,
+    if (args.isNotEmpty) 'args': args,
+  };
 
   factory DesktopLaunchSpec.fromJson(Map<String, dynamic> j) =>
       DesktopLaunchSpec(

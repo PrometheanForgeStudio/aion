@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/config_models.dart';
 import '../library/sources/gamenative_source.dart';
 import '../providers/app_providers.dart';
+import '../providers/library_sync_job_provider.dart';
 import '../services/directory_picker.dart';
 import '../widgets/aion_scaffold.dart';
 import '../widgets/controller_legend_bar.dart';
@@ -83,8 +84,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     });
     // Read before the long awaits: the user may leave this screen meanwhile.
     final database = ref.read(databaseProvider);
-    final librarySync = ref.read(librarySyncServiceProvider);
-    final sources = ref.read(librarySourcesProvider);
     final systems = await ref.read(systemsConfigProvider.future);
     final report = await ref
         .read(scannerServiceProvider)
@@ -94,8 +93,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           database: database,
         );
     // Store libraries too: a launcher stays open long after the user installs
-    // a game.
-    await librarySync.sync(sources, database);
+    // a game. The job keeps a durable WorkManager fallback, so closing the app
+    // mid-sync does not stop it.
+    await ref.read(librarySyncJobProvider.notifier).sync();
     if (!mounted) return;
     setState(() {
       _scanning = false;

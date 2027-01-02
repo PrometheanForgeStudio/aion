@@ -41,8 +41,8 @@ JSON colour format: hex string `"#2563EB"` parsed to `Color`.
 |---|---|---|
 | nethersx2 | xyz.aethersx2.android | `bootPath: {file.path}` |
 | dolphin_gc | org.dolphinemu.dolphinemu | `AutoStartFile: {file.path}` |
-| ppsspp | org.ppsspp.ppsspp (gold: org.ppsspp.ppssppgold) | data URI |
-| retroarch_mgba | com.retroarch.aarch64 (alt com.retroarch) | `ROM: {file.path}`, `LIBRETRO: /data/data/com.retroarch.aarch64/cores/mgba_libretro_android.so`, `CONFIGFILE` |
+| ppsspp | org.ppsspp.ppsspp | data URI |
+| retroarch_mgba | com.retroarch.aarch64 | `ROM: {file.path}`, `LIBRETRO: /data/data/com.retroarch.aarch64/cores/mgba_libretro_android.so`, `CONFIGFILE` |
 Intent action default `android.intent.action.MAIN`; PPSSPP uses `android.intent.action.VIEW` + `useDataUri: true`.
 (Exact intent extras must be verified against each emulator; the source only shows nethersx2 and dolphin.)
 

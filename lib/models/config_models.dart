@@ -45,6 +45,17 @@ class SystemConfig {
     defaultEmulatorId: j['defaultEmulatorId'] as String,
     screenscraperId: j['screenscraperId'] as int?,
   );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'shortName': shortName,
+    'folderNames': folderNames,
+    'accentColor': '#${accentColor.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
+    'supportedExtensions': supportedExtensions,
+    'defaultEmulatorId': defaultEmulatorId,
+    if (screenscraperId != null) 'screenscraperId': screenscraperId,
+  };
 }
 
 /// Tabs for store libraries. Not in `systems.json` because they are not
@@ -141,6 +152,17 @@ class EmulatorProfile {
     readsZip: j['readsZip'] as bool? ?? false,
     launch: parseLaunchSpecs(j),
   );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'displayName': displayName,
+    'systemIds': systemIds,
+    'readsZip': readsZip,
+    'platforms': {
+      for (final entry in launch.entries)
+        entry.key: entry.value.toJson(),
+    },
+  };
 
   /// Launch details for [platformKey], or null if unsupported there.
   LaunchSpec? specFor(String platformKey) => launch[platformKey];

@@ -11,12 +11,14 @@ import 'sources/itch_source.dart';
 import 'sources/steam_source.dart';
 
 /// Every store source Aion knows about. Unsupported ones (Epic on Linux, GOG
-/// off Windows, GameNative off Android) are
-/// skipped by [LibrarySyncService].
+/// off Windows, GameNative off Android) are skipped by [LibrarySyncService];
+/// [storageRoots] overrides the GameNative custom-games volumes (background
+/// isolates cannot call path_provider).
 List<LibrarySource> defaultLibrarySources(
   HostAccess host, {
   required Future<String?> Function() romRoot,
   Future<String?> Function()? gameNativeCustomFolder,
+  Future<List<String>> Function()? storageRoots,
 }) => [
   SteamSource(host),
   EpicSource(host),
@@ -27,6 +29,7 @@ List<LibrarySource> defaultLibrarySources(
     host,
     romRoot: romRoot,
     customFolder: gameNativeCustomFolder,
+    storageRoots: storageRoots,
   ),
 ];
 

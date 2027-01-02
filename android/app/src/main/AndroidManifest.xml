@@ -11,10 +11,14 @@
         <package android:name="xyz.aethersx2.android" />
         <package android:name="org.dolphinemu.dolphinemu" />
         <package android:name="org.ppsspp.ppsspp" />
-        <package android:name="org.ppsspp.ppssppgold" />
-        <package android:name="com.fastemulator.gba" />
+        <package android:name="me.magnum.melonds" />
+        <package android:name="org.azahar_emu.azahar" />
+        <package android:name="dev.eden.eden_emulator" />
+        <package android:name="com.github.stenzek.duckstation" />
+        <package android:name="org.vita3k.emulator" />
+        <package android:name="org.devmiyax.yabasanshioro2" />
+        <package android:name="com.flycast.emulator" />
         <package android:name="com.retroarch.aarch64" />
-        <package android:name="com.retroarch" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

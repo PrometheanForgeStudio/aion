@@ -3,8 +3,11 @@
 ## Manifest essentials
 - Permissions: `INTERNET`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` (maxSdk 29), `MANAGE_EXTERNAL_STORAGE` (tools:ignore ScopedStorage).
 - Features: gamepad & touchscreen `required=false`.
-- `<queries>` packages: xyz.aethersx2.android, org.dolphinemu.dolphinemu, org.ppsspp.ppsspp, org.ppsspp.ppssppgold,
-  com.fastemulator.gba, com.retroarch.aarch64, com.retroarch. (For the Android Apps tab also `QUERY_ALL_PACKAGES` or a LAUNCHER intent query.)
+- `<queries>` packages: xyz.aethersx2.android, org.dolphinemu.dolphinemu, org.ppsspp.ppsspp,
+  me.magnum.melonds, org.azahar_emu.azahar, dev.eden.eden_emulator,
+  com.github.stenzek.duckstation, org.vita3k.emulator,
+  org.devmiyax.yabasanshioro2, com.flycast.emulator, com.retroarch.aarch64.
+  (For the Android Apps tab also `QUERY_ALL_PACKAGES` or a LAUNCHER intent query.)
 - Application: label AION, `requestLegacyExternalStorage=true`, `enableOnBackInvokedCallback=true`.
 - Activity: `launchMode=singleTask`, `screenOrientation=sensorLandscape`, `stateNotNeeded`, big configChanges list, hardwareAccelerated.
 - Intent filters: `MAIN/LAUNCHER` and `MAIN/HOME/DEFAULT` (lets AION be chosen as default home launcher).

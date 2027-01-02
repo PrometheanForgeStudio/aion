@@ -7,6 +7,7 @@ import 'package:aion_launcher/models/config_models.dart';
 import 'package:aion_launcher/platform/emulator_launcher.dart';
 import 'package:aion_launcher/providers/app_providers.dart';
 import 'package:aion_launcher/services/background_scrape.dart';
+import 'package:aion_launcher/services/background_jobs.dart';
 import 'package:aion_launcher/services/emulator_launcher_service.dart';
 
 /// Real sqlite IO and asset loading never complete reliably under FakeAsync,
@@ -33,6 +34,13 @@ class StubDb implements AppDatabase {
 }
 
 class _NoopBackgroundScrape extends BackgroundScrapeService {
+  @override
+  Future<void> start() async {}
+  @override
+  Future<void> cancel() async {}
+}
+
+class _NoopBackgroundLibrarySync extends BackgroundLibrarySyncService {
   @override
   Future<void> start() async {}
   @override
@@ -107,6 +115,9 @@ List<Override> testOverrides({
   onboardingCompleteProvider.overrideWith((ref) async => true),
   rootRomPathProvider.overrideWith((ref) async => '/storage/emulated/0/ROMs'),
   backgroundScrapeServiceProvider.overrideWithValue(_NoopBackgroundScrape()),
+  backgroundLibrarySyncServiceProvider.overrideWithValue(
+    _NoopBackgroundLibrarySync(),
+  ),
   emulatorInstallStatusProvider.overrideWith(
     (ref) async => {
       'nethersx2': true,
