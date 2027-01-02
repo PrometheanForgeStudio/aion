@@ -28,6 +28,7 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen> {
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
   final _keeper = GlobalKey<FocusKeeperState>();
+  final _tabBarKey = GlobalKey<_TabBarState>();
   bool _searching = false;
 
   @override
@@ -73,6 +74,11 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen> {
     if (i < 0) i = 0;
     ref.read(selectedSystemFilterProvider.notifier).state =
         tabs[(i + delta) % tabs.length];
+    // After the rebuild lands, scroll the system bar so the selected tab is
+    // in view: L1/R1 cycle many systems and the strip scrolls, not the page.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tabBarKey.currentState?.scrollToSelected();
+    });
   }
 
   void _openDetail(Game g) => Navigator.of(context)
@@ -138,6 +144,7 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen> {
                       const SizedBox(width: 28),
                       Expanded(
                         child: _TabBar(
+                          key: _tabBarKey,
                           tabs: [
                             ('All Games', null),
                             for (final s in tabSystems) (s.shortName, s.id),
@@ -273,12 +280,13 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen> {
   }
 }
 
-class _TabBar extends StatelessWidget {
+class _TabBar extends StatefulWidget {
   final List<(String, String?)> tabs;
   final String? selected;
   final Color accent;
   final ValueChanged<String?> onSelect;
   const _TabBar({
+    super.key,
     required this.tabs,
     required this.selected,
     required this.accent,
@@ -286,7 +294,33 @@ class _TabBar extends StatelessWidget {
   });
 
   @override
+  State<_TabBar> createState() => _TabBarState();
+}
+
+class _TabBarState extends State<_TabBar> {
+  /// Scrolls the system bar so the selected tab is in view.
+  void scrollToSelected() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final index =
+          widget.tabs.indexWhere((t) => t.$2 == widget.selected);
+      if (index < 0) return;
+      final context = _contexts[index];
+      if (context == null) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.fastOutSlowIn,
+      );
+    });
+  }
+
+  final _contexts = <BuildContext?>[];
+
+  @override
   Widget build(BuildContext context) {
+    _contexts.clear();
+    _contexts.addAll(List.filled(widget.tabs.length, null));
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
@@ -295,39 +329,50 @@ class _TabBar extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
+        physics: AlwaysScrollableScrollPhysics(),
         child: Row(
           children: [
-            for (final (label, id) in tabs)
+            for (var i = 0; i < widget.tabs.length; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3),
                 child: GestureDetector(
-                  onTap: () => onSelect(id),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 22,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: id == selected ? accent : Colors.transparent,
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: id == selected
-                          ? [
-                              BoxShadow(
-                                color: accent.withValues(alpha: 0.5),
-                                blurRadius: 14,
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: id == selected ? Colors.black : Colors.white70,
-                      ),
-                    ),
+                  onTap: () => widget.onSelect(widget.tabs[i].$2),
+                  child: Builder(
+                    builder: (ctx) {
+                      _contexts[i] = ctx;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 22,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: widget.tabs[i].$2 == widget.selected
+                              ? widget.accent
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: widget.tabs[i].$2 == widget.selected
+                              ? [
+                                  BoxShadow(
+                                    color:
+                                        widget.accent.withValues(alpha: 0.5),
+                                    blurRadius: 14,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: Text(
+                          widget.tabs[i].$1,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: widget.tabs[i].$2 == widget.selected
+                                ? Colors.black
+                                : Colors.white70,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
